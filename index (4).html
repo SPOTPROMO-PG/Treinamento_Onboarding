@@ -2108,22 +2108,28 @@ let userProgress = { mod1: false, mod2: false, mod3: false };
 ───────────────────────────────────────────── */
 async function sheetsGet(cpf) {
   try {
-    const res = await fetch(`${SHEETS_URL}?action=get&cpf=${cpf}`);
+    const url = `${SHEETS_URL}?action=get&cpf=${cpf}&t=${Date.now()}`;
+    const res = await fetch(url, { redirect: 'follow' });
     const data = await res.json();
     return data || {};
-  } catch(e) { return {}; }
+  } catch(e) {
+    console.warn('sheetsGet error:', e);
+    return {};
+  }
 }
 
 async function sheetsSet(cpf, field, value) {
   try {
-    await fetch(`${SHEETS_URL}?action=set&cpf=${cpf}&field=${field}&value=${value}`);
-  } catch(e) {}
+    const url = `${SHEETS_URL}?action=set&cpf=${cpf}&field=${field}&value=${value}&t=${Date.now()}`;
+    await fetch(url, { redirect: 'follow' });
+  } catch(e) { console.warn('sheetsSet error:', e); }
 }
 
 async function sheetsLogin(cpf) {
   try {
-    await fetch(`${SHEETS_URL}?action=login&cpf=${cpf}`);
-  } catch(e) {}
+    const url = `${SHEETS_URL}?action=login&cpf=${cpf}&t=${Date.now()}`;
+    await fetch(url, { redirect: 'follow' });
+  } catch(e) { console.warn('sheetsLogin error:', e); }
 }
 
 /* ─────────────────────────────────────────────
