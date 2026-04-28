@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Treinamento de Indução | SPOT × P&G</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   TOKENS
+───────────────────────────────────────────── */
+:root {
+  --red:      #C8102E;
+  --dark:     #2E2E2E;
+  --mid:      #5A5A6A;
+  --light:    #F4F4F6;
+  --bg:       #EEEEF1;
+  --white:    #FFFFFF;
+  --pgblue:   #003087;
+  --pgcyan:   #0099D8;
+  --border:   rgba(0,0,0,0.08);
+  --shadow:   0 2px 12px rgba(0,0,0,0.08);
+  --shadow-md:0 4px 20px rgba(0,0,0,0.11);
+  --r:        14px;
+  --r-sm:     10px;
+  --h-nav:    56px;   /* top sticky nav */
+  --h-bot:    68px;   /* bottom tab bar */
+  --pad:      20px;   /* horizontal page padding */
+}
+
+/* ─────────────────────────────────────────────
+   RESET / BASE
+───────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family:'Source Sans 3', system-ui, sans-serif;
+  background:var(--bg);
+  color:var(--dark);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  /* space for fixed bars */
+  padding-top: var(--h-nav);
+  padding-bottom: var(--h-bot);
+  overflow-x: hidden;
+}
+
+/* ─────────────────────────────────────────────
+   PROGRESS BAR (top fixed, above nav)
+───────────────────────────────────────────── */
+#prog {
+  position:fixed; top:0; left:0; right:0;
+  height:3px; background:var(--red);
+  width:0%; z-index:300;
+  transition:width 0.35s ease;
+}
+
+/* ─────────────────────────────────────────────
+   TOP STICKY HEADER
+───────────────────────────────────────────── */
+.top-bar {
+  position:fixed; top:0; left:0; right:0;
+  height:var(--h-nav);
+  background:rgba(46,46,46,0.97);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:flex; align-items:center;
+  padding:0 var(--pad);
+  z-index:200;
+  gap:12px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.top-logo {
+  display:flex; align-items:center; gap:8px; flex:1;
+}
+.top-logo-dot {
+  width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800; font-size:13px; color:white;
+}
+.top-logo-name {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700; font-size:15px; color:white;
+}
+.top-module-label {
+  font-size:12px; color:rgba(255,255,255,0.45);
+  font-weight:500; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+  max-width:140px;
+}
+
+/* ─────────────────────────────────────────────
+   BOTTOM TAB BAR
+───────────────────────────────────────────── */
+.bot-bar {
+  position:fixed; bottom:0; left:0; right:0;
+  height:var(--h-bot);
+  background:var(--dark);
+  border-top:1px solid rgba(255,255,255,0.07);
+  display:flex; align-items:stretch;
+  z-index:200;
+  /* safe area for iPhone home indicator */
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tab-btn {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:3px; border:none; background:none;
+  cursor:pointer; padding:8px 4px 6px;
+  color:rgba(255,255,255,0.35);
+  transition:color 0.2s;
+  -webkit-tap-highlight-color:transparent;
+  min-width:0;
+}
+.tab-btn.active { color:var(--red); }
+.tab-icon { font-size:19px; line-height:1; }
+.tab-label {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:9.5px; font-weight:600;
+  letter-spacing:0.2px;
+  white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; width:100%;
+  text-align:center;
+}
+/* active indicator dot */
+.tab-btn.active::after {
+  content:'';
+  position:absolute;
+  bottom:0; left:50%; transform:translateX(-50%);
+  width:20px; height:2px;
+  background:var(--red); border-radius:2px 2px 0 0;
+}
+.tab-btn { position:relative; }
+
+/* ─────────────────────────────────────────────
+   PAGE / SCREEN SYSTEM
+───────────────────────────────────────────── */
+.screen {
+  display:none;
+  animation:fadeUp 0.28s ease both;
+}
+.screen.active { display:block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ─────────────────────────────────────────────
+   SUB-NAV (horizontal scroll) inside a section
+───────────────────────────────────────────── */
+.sub-nav {
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  overflow-x:auto; white-space:nowrap;
+  scrollbar-width:none;
+  display:flex;
+  -webkit-overflow-scrolling:touch;
+}
+.sub-nav::-webkit-scrollbar { display:none; }
+.sub-tab {
+  display:inline-flex; align-items:center;
+  padding:13px 18px;
+  font-size:13px; font-weight:600;
+  color:var(--mid); border:none; background:none;
+  border-bottom:2px solid transparent;
+  cursor:pointer; white-space:nowrap;
+  flex-shrink:0;
+  -webkit-tap-highlight-color:transparent;
+  transition:color 0.15s, border-color 0.15s;
+}
+.sub-tab.active { color:var(--red); border-bottom-color:var(--red); }
+
+/* ─────────────────────────────────────────────
+   CONTENT AREA (inner screens)
+───────────────────────────────────────────── */
+.inner-screen {
+  display:none;
+  padding:24px var(--pad) 32px;
+}
+.inner-screen.active { display:block; }
+
+/* ─────────────────────────────────────────────
+   HERO (home screen)
+───────────────────────────────────────────── */
+.hero {
+  background:var(--dark);
+  padding:40px var(--pad) 48px;
+  position:relative; overflow:hidden;
+  text-align:center;
+}
+.hero::before {
+  content:'';
+  position:absolute; width:320px; height:320px;
+  border-radius:50%; border:1px solid rgba(255,255,255,0.05);
+  top:-80px; left:-80px; pointer-events:none;
+}
+.hero::after {
+  content:'';
+  position:absolute; width:220px; height:220px;
+  border-radius:50%; background:var(--red);
+  opacity:0.10; bottom:-60px; right:-50px;
+  pointer-events:none;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(200,16,46,0.18);
+  border:1px solid rgba(200,16,46,0.3);
+  color:#ff7088; font-size:10px; font-weight:700;
+  letter-spacing:1.5px; text-transform:uppercase;
+  padding:5px 14px; border-radius:100px;
+  margin-bottom:24px; position:relative; z-index:1;
+}
+.hero h1 {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:36px; font-weight:800; color:white;
+  line-height:1.08; letter-spacing:-0.5px;
+  margin-bottom:14px; position:relative; z-index:1;
+}
+.hero h1 span { color:var(--red); }
+.hero-sub {
+  font-size:15px; color:rgba(255,255,255,0.5);
+  line-height:1.6; margin-bottom:36px;
+  position:relative; z-index:1;
+}
+.hero-stats {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:16px; margin-bottom:36px;
+  position:relative; z-index:1;
+}
+.stat-box {
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:var(--r-sm);
+  padding:16px 12px; text-align:center;
+}
+.stat-box .n {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:24px; font-weight:800; color:white;
+  line-height:1;
+}
+.stat-box .n span { color:var(--red); }
+.stat-box .l {
+  font-size:11px; color:rgba(255,255,255,0.38);
+  text-transform:uppercase; letter-spacing:0.8px;
+  margin-top:4px; line-height:1.3;
+}
+.hero-cta {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--red); color:white;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700; font-size:15px;
+  padding:15px 32px; border-radius:100px;
+  border:none; cursor:pointer;
+  position:relative; z-index:1;
+  width:100%; justify-content:center;
+}
+
+/* ─────────────────────────────────────────────
+   MODULE CARDS GRID (home)
+───────────────────────────────────────────── */
+.home-grid {
+  padding:24px var(--pad) 8px;
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.mod-card {
+  background:var(--white);
+  border-radius:var(--r);
+  padding:20px 16px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  cursor:pointer;
+  position:relative; overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform 0.15s, box-shadow 0.15s;
+  min-height:120px;
+  display:flex; flex-direction:column;
+}
+.mod-card:active { transform:scale(0.97); box-shadow:var(--shadow); }
+.mod-card::before {
+  content:''; position:absolute; top:0; left:0;
+  right:0; height:3px;
+  background:var(--accent, var(--red));
+  border-radius:var(--r) var(--r) 0 0;
+}
+.mod-card-num {
+  font-size:10px; font-weight:700; letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--accent, var(--red)); margin-bottom:8px;
+  opacity:0.7;
+}
+.mod-card-title {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px; font-weight:700; line-height:1.25;
+  color:var(--dark); flex:1;
+}
+.mod-card-arrow {
+  margin-top:12px; font-size:16px;
+  color:var(--accent, var(--red));
+}
+
+/* ─────────────────────────────────────────────
+   SECTION HEADER
+───────────────────────────────────────────── */
+.sec-head {
+  padding:28px var(--pad) 0;
+}
+.sec-label {
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:10px; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; color:var(--red);
+  margin-bottom:8px;
+}
+.sec-label::before {
+  content:''; width:16px; height:2px;
+  background:var(--red); border-radius:2px; flex-shrink:0;
+}
+.sec-title {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:26px; font-weight:800; line-height:1.15;
+  letter-spacing:-0.3px; color:var(--dark);
+}
+.sec-title span { color:var(--red); }
+
+/* ─────────────────────────────────────────────
+   CONTENT WRAPPERS
+───────────────────────────────────────────── */
+.pad { padding:0 var(--pad); }
+
+/* ─────────────────────────────────────────────
+   CARDS
+───────────────────────────────────────────── */
+.card {
+  background:var(--white); border-radius:var(--r);
+  padding:20px; box-shadow:var(--shadow);
+  border:1px solid var(--border);
+}
+.card + .card { margin-top:12px; }
+.card-title {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px; font-weight:700; color:var(--dark);
+  margin-bottom:8px;
+}
+.card-text { font-size:15px; color:var(--mid); line-height:1.65; }
+
+/* ─────────────────────────────────────────────
+   INFO BOXES
+───────────────────────────────────────────── */
+.info {
+  border-radius:var(--r-sm); padding:16px 18px;
+  display:flex; gap:12px; align-items:flex-start;
+  margin-bottom:0;
+}
+.info.blue  { background:#EEF3FF; border-left:3px solid var(--pgblue); }
+.info.red   { background:#FFF0F2; border-left:3px solid var(--red); }
+.info.green { background:#EDFFF5; border-left:3px solid #1BB85A; }
+.info.orange{ background:#FFF9EE; border-left:3px solid #E89A00; }
+.info-icon  { font-size:18px; flex-shrink:0; margin-top:1px; }
+.info-body  { font-size:14px; color:var(--dark); line-height:1.65; }
+.info-body strong { font-weight:600; }
+
+/* ─────────────────────────────────────────────
+   STATS ROW
+───────────────────────────────────────────── */
+.stats-row {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+}
+.stats-row.two { grid-template-columns:repeat(2,1fr); }
+.stat-c {
+  background:var(--white); border-radius:var(--r-sm);
+  padding:16px 10px; text-align:center;
+  box-shadow:var(--shadow); border:1px solid var(--border);
+}
+.stat-c .n {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:22px; font-weight:800; color:var(--red);
+  line-height:1;
+}
+.stat-c .l {
+  font-size:11px; color:var(--mid); margin-top:4px;
+  line-height:1.3;
+}
+
+/* ─────────────────────────────────────────────
+   PYRAMID
+───────────────────────────────────────────── */
+.pyramid { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.pyr-row {
+  border-radius:var(--r-sm); padding:13px 16px;
+  text-align:center; color:white;
+  transition:transform 0.15s;
+  width:100%;
+}
+.pyr-row:active { transform:scaleX(0.98); }
+.pyr-row:nth-child(1) { background:#3D3D3D; }
+.pyr-row:nth-child(2) { background:#505060; }
+.pyr-row:nth-child(3) { background:#636375; }
+.pyr-row:nth-child(4) { background:#767688; }
+.pyr-name {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px; font-weight:800; letter-spacing:0.4px;
+}
+.pyr-detail { font-size:11px; opacity:0.65; margin-top:3px; line-height:1.4; }
+
+/* ─────────────────────────────────────────────
+   VALUE CARDS
+───────────────────────────────────────────── */
+.value-card {
+  background:var(--white); border-radius:var(--r-sm);
+  padding:18px; border:1px solid var(--border);
+  border-left:3px solid var(--red);
+  box-shadow:var(--shadow);
+}
+.value-card + .value-card { margin-top:10px; }
+.value-name {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px; font-weight:700; color:var(--red);
+  text-transform:uppercase; letter-spacing:0.5px;
+  margin-bottom:5px;
+}
+.value-text { font-size:14px; color:var(--mid); line-height:1.6; }
+
+/* ─────────────────────────────────────────────
+   TIMELINE
+───────────────────────────────────────────── */
+.timeline { position:relative; padding-left:28px; }
+.timeline::before {
+  content:''; position:absolute; left:7px; top:6px; bottom:0;
+  width:2px;
+  background:linear-gradient(to bottom, var(--red), transparent);
+}
+.tl-item { position:relative; margin-bottom:22px; }
+.tl-item::before {
+  content:''; position:absolute;
+  left:-25px; top:5px;
+  width:12px; height:12px; border-radius:50%;
+  background:var(--red); border:2.5px solid var(--bg);
+  box-shadow:0 0 0 2px var(--red);
+}
+.tl-year {
+  font-size:11px; font-weight:700; color:var(--red);
+  letter-spacing:0.8px; margin-bottom:2px;
+}
+.tl-text { font-size:14px; color:var(--mid); line-height:1.55; }
+
+/* ─────────────────────────────────────────────
+   BRAND CHIPS
+───────────────────────────────────────────── */
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip {
+  padding:7px 14px; border-radius:100px;
+  font-size:13px; font-weight:600;
+}
+.chip-blue { background:#E8EFFF; color:var(--pgblue); border:1px solid #C5D6FB; }
+.chip-green { background:#E8F5E9; color:#1B5E20; border:1px solid #A5D6A7; }
+
+/* ─────────────────────────────────────────────
+   SCHEDULE CARDS
+───────────────────────────────────────────── */
+.schedule-card {
+  background:var(--dark); color:white;
+  border-radius:var(--r-sm); padding:18px;
+}
+.schedule-card + .schedule-card { margin-top:10px; }
+.sch-type {
+  font-size:10px; font-weight:700; color:var(--red);
+  text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;
+}
+.sch-hours {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:22px; font-weight:800; margin-bottom:6px;
+}
+.sch-days { font-size:13px; color:rgba(255,255,255,0.5); line-height:1.6; }
+
+/* ─────────────────────────────────────────────
+   PHASE CARDS (4 fases visita)
+───────────────────────────────────────────── */
+.phase-card {
+  border-radius:var(--r-sm); padding:20px;
+  margin-bottom:10px;
+}
+.phase-card:nth-child(1) { background:#E8F4FD; color:#005A9E; }
+.phase-card:nth-child(2) { background:#E8F5E9; color:#2E7D32; }
+.phase-card:nth-child(3) { background:#FFF8E1; color:#F57F17; }
+.phase-card:nth-child(4) { background:#FCE4EC; color:#880E4F; }
+.phase-num {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:32px; font-weight:800; opacity:0.15; line-height:1;
+  margin-bottom:6px;
+}
+.phase-title {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px; font-weight:700; text-transform:uppercase;
+  letter-spacing:0.4px; margin-bottom:10px;
+}
+.phase-list { list-style:none; }
+.phase-list li {
+  font-size:13px; padding:6px 0;
+  border-bottom:1px solid rgba(0,0,0,0.07);
+  line-height:1.5; opacity:0.85;
+}
+.phase-list li:last-child { border:none; }
+
+/* ─────────────────────────────────────────────
+   APP CARDS
+───────────────────────────────────────────── */
+.app-card {
+  background:var(--white); border-radius:var(--r);
+  padding:20px; box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  border-top:4px solid var(--app-color, var(--pgblue));
+}
+.app-card + .app-card { margin-top:14px; }
+.video-thumb {
+  background:var(--dark); border-radius:var(--r-sm);
+  height:160px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:10px;
+  margin-bottom:16px; cursor:pointer;
+  border:1.5px dashed rgba(255,255,255,0.1);
+  -webkit-tap-highlight-color:transparent;
+  transition:background 0.2s;
+}
+.video-thumb:active { background:#222; }
+.video-play {
+  width:52px; height:52px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; color:white;
+}
+.video-label {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px; font-weight:600; color:rgba(255,255,255,0.55);
+}
+.app-name {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:17px; font-weight:800; margin-bottom:6px;
+}
+.app-desc { font-size:14px; color:var(--mid); line-height:1.6; margin-bottom:14px; }
+.feat-list { list-style:none; }
+.feat-list li {
+  font-size:14px; padding:7px 0;
+  border-bottom:1px solid var(--border);
+  color:var(--dark); display:flex; align-items:flex-start; gap:8px;
+  line-height:1.45;
+}
+.feat-list li:last-child { border:none; }
+.feat-list li::before {
+  content:'✓'; color:#1BB85A; font-weight:700; font-size:12px;
+  margin-top:1px; flex-shrink:0;
+}
+
+/* ─────────────────────────────────────────────
+   EXECUTION BLOCKS (Loja Perfeita)
+───────────────────────────────────────────── */
+.blocks-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:12px;
+}
+.block-btn {
+  border-radius:var(--r); padding:22px 16px;
+  text-align:center; color:white; border:none;
+  cursor:pointer; position:relative; overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform 0.15s, box-shadow 0.15s;
+  box-shadow:var(--shadow-md);
+  min-height:130px;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+}
+.block-btn:active { transform:scale(0.95); box-shadow:var(--shadow); }
+.block-btn.sos  { background:linear-gradient(140deg,#F5A623,#E0900A); }
+.block-btn.pe   { background:linear-gradient(140deg,#7B68EE,#5A48CC); }
+.block-btn.cko  { background:linear-gradient(140deg,#E84855,#C02030); }
+.block-btn.kbd  { background:linear-gradient(140deg,#1BB85A,#138A42); }
+.block-abbr {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:32px; font-weight:800; line-height:1;
+  margin-bottom:4px; opacity:0.95;
+}
+.block-name {
+  font-size:11px; font-weight:600; opacity:0.8;
+  text-transform:uppercase; letter-spacing:0.5px;
+  line-height:1.3; margin-bottom:10px;
+}
+.block-arrow { font-size:18px; opacity:0.7; }
+
+/* ─────────────────────────────────────────────
+   ACCORDION
+───────────────────────────────────────────── */
+.acc { overflow:hidden; }
+.acc-item {
+  background:var(--white); border-radius:var(--r-sm);
+  border:1px solid var(--border);
+  margin-bottom:8px; overflow:hidden;
+}
+.acc-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 18px; cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:600; font-size:15px; color:var(--dark);
+  gap:10px; min-height:52px;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.acc-head:active { background:var(--light); }
+.acc-chevron {
+  width:28px; height:28px; border-radius:50%;
+  background:var(--light); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; color:var(--mid);
+  transition:transform 0.3s, background 0.2s;
+}
+.acc-item.open .acc-chevron {
+  transform:rotate(45deg);
+  background:var(--red); color:white;
+}
+.acc-body {
+  max-height:0; overflow:hidden;
+  transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.acc-item.open .acc-body { max-height:2000px; }
+.acc-content {
+  padding:14px 18px 20px;
+  font-size:14px; color:var(--mid);
+  line-height:1.7; border-top:1px solid var(--border);
+}
+
+/* ─────────────────────────────────────────────
+   CHECK / X LISTS
+───────────────────────────────────────────── */
+.check-list, .x-list { list-style:none; }
+.check-list li, .x-list li {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:9px 0; border-bottom:1px solid var(--border);
+  font-size:14px; color:var(--mid); line-height:1.55;
+}
+.check-list li:last-child, .x-list li:last-child { border:none; }
+.check-list li::before {
+  content:'✓'; width:20px; height:20px; border-radius:50%;
+  background:rgba(27,184,90,0.12); color:#1BB85A;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; flex-shrink:0; margin-top:1px;
+}
+.x-list li::before {
+  content:'✕'; width:20px; height:20px; border-radius:50%;
+  background:rgba(200,16,46,0.1); color:var(--red);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; flex-shrink:0; margin-top:1px;
+}
+
+/* ─────────────────────────────────────────────
+   TABLE (scrollable wrapper)
+───────────────────────────────────────────── */
+.tbl-wrap {
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  border-radius:var(--r-sm);
+  box-shadow:var(--shadow);
+  /* visual hint: subtle gradient on right edge */
+  background:
+    linear-gradient(to right, white 20px, transparent 40px) left,
+    linear-gradient(to left,  white 20px, transparent 40px) right,
+    white;
+}
+table {
+  width:100%; border-collapse:collapse;
+  font-size:13px; min-width:560px;
+  background:var(--white);
+}
+th {
+  background:var(--dark); color:white;
+  padding:11px 14px; text-align:left;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:11px; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.8px;
+  white-space:nowrap;
+}
+td {
+  padding:11px 14px; border-bottom:1px solid #F0F0F0;
+  color:var(--dark); line-height:1.45; vertical-align:top;
+}
+tr:last-child td { border-bottom:none; }
+tr:nth-child(even) td { background:#FAFAFA; }
+
+/* ─────────────────────────────────────────────
+   SOS FORMULA BOX
+───────────────────────────────────────────── */
+.formula {
+  background:var(--light); border-radius:var(--r-sm);
+  padding:18px; text-align:center;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px; font-weight:700; color:var(--dark);
+  line-height:1.6;
+}
+.formula .result { color:#E0900A; font-size:22px; }
+
+/* ─────────────────────────────────────────────
+   MVP CARDS (CKO)
+───────────────────────────────────────────── */
+.mvp-row {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:16px 0; border-bottom:1px solid var(--border);
+}
+.mvp-row:last-child { border:none; }
+.mvp-letter {
+  width:44px; height:44px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:20px; font-weight:800; color:white;
+  flex-shrink:0; background:var(--red);
+}
+.mvp-info { flex:1; min-width:0; }
+.mvp-brand {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700; font-size:15px; color:var(--dark);
+  margin-bottom:3px;
+}
+.mvp-product { font-size:13px; color:var(--mid); line-height:1.5; }
+
+/* ─────────────────────────────────────────────
+   KBD ITEMS
+───────────────────────────────────────────── */
+.kbd-brand {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12px; font-weight:700; text-transform:uppercase;
+  letter-spacing:1px; color:var(--mid);
+  padding:14px 0 8px;
+  border-bottom:2px solid var(--light);
+  margin-bottom:4px;
+}
+.kbd-row {
+  display:flex; gap:10px; align-items:flex-start;
+  padding:11px 0; border-bottom:1px solid var(--border);
+}
+.kbd-row:last-child { border:none; }
+.kbd-num {
+  background:#1BB85A; color:white;
+  font-size:11px; font-weight:700;
+  padding:3px 8px; border-radius:6px;
+  flex-shrink:0; margin-top:1px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.kbd-q { font-size:14px; color:var(--dark); line-height:1.55; flex:1; min-width:0; }
+.kbd-nick {
+  font-size:11px; color:var(--mid);
+  font-style:italic; margin-top:3px;
+}
+
+/* ─────────────────────────────────────────────
+   PE TYPE CHIPS
+───────────────────────────────────────────── */
+.pe-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.pe-card {
+  background:var(--white); border-radius:var(--r-sm);
+  padding:16px; border-top:3px solid #7B68EE;
+  box-shadow:var(--shadow);
+}
+.pe-name {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px; font-weight:700; color:var(--dark);
+  margin-bottom:4px;
+}
+.pe-tag { font-size:12px; color:#7B68EE; font-weight:600; line-height:1.4; }
+
+/* ─────────────────────────────────────────────
+   SECTION DIVIDER
+───────────────────────────────────────────── */
+.divider { height:1px; background:var(--border); margin:0 var(--pad); }
+
+/* ─────────────────────────────────────────────
+   BOTTOM NAV ROW (prev / next)
+───────────────────────────────────────────── */
+.nav-row {
+  display:flex; gap:10px;
+  padding:24px var(--pad) 0;
+}
+.btn-prev, .btn-next {
+  flex:1; padding:14px 16px;
+  border-radius:100px; border:none; cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700; font-size:14px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  -webkit-tap-highlight-color:transparent;
+  transition:opacity 0.15s, transform 0.15s;
+  min-height:48px;
+}
+.btn-prev:active, .btn-next:active { transform:scale(0.97); }
+.btn-prev { background:var(--light); color:var(--dark); }
+.btn-next { background:var(--red); color:white; }
+
+/* ─────────────────────────────────────────────
+   FOOTER (inside last screen)
+───────────────────────────────────────────── */
+.footer {
+  background:var(--dark); color:rgba(255,255,255,0.5);
+  text-align:center; padding:32px var(--pad);
+  font-size:13px; line-height:1.7;
+  margin-top:32px;
+}
+.footer strong { color:white; }
+
+/* ─────────────────────────────────────────────
+   SPACING UTILITIES
+───────────────────────────────────────────── */
+.mt4  { margin-top:4px; }
+.mt8  { margin-top:8px; }
+.mt12 { margin-top:12px; }
+.mt16 { margin-top:16px; }
+.mt20 { margin-top:20px; }
+.mt24 { margin-top:24px; }
+.mt32 { margin-top:32px; }
+.mb8  { margin-bottom:8px; }
+.mb12 { margin-bottom:12px; }
+.mb16 { margin-bottom:16px; }
+.mb20 { margin-bottom:20px; }
+.mb24 { margin-bottom:24px; }
+
+.sect-gap { height:24px; }  /* breathing space between content blocks */
+
+h3.sub {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:16px; font-weight:700; color:var(--dark);
+}
+p.body { font-size:15px; color:var(--mid); line-height:1.65; }
+
+/* ─────────────────────────────────────────────
+   CPF LOGIN SCREEN
+───────────────────────────────────────────── */
+#login-screen {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--dark);
+  z-index: 9999;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px 24px;
+}
+#login-screen.hidden { display: none; }
+.login-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 26px; font-weight: 800; color: white;
+  text-align: center; margin-bottom: 10px;
+}
+.login-sub {
+  font-size: 14px; color: rgba(255,255,255,0.45);
+  text-align: center; margin-bottom: 36px; line-height: 1.6;
+}
+.login-field {
+  width: 100%; max-width: 340px;
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  padding: 18px 20px;
+  font-size: 22px; font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700; color: white; letter-spacing: 3px;
+  text-align: center; outline: none;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.login-field::placeholder { color: rgba(255,255,255,0.2); letter-spacing: 1px; font-size: 14px; font-weight: 500; }
+.login-field:focus { border-color: var(--red); }
+.login-btn {
+  width: 100%; max-width: 340px;
+  background: var(--red); color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700; font-size: 16px;
+  padding: 17px; border-radius: 100px;
+  border: none; cursor: pointer;
+  margin-bottom: 12px;
+  transition: opacity 0.15s;
+}
+.login-btn:active { opacity: 0.82; }
+.login-error {
+  font-size: 13px; color: #ff7088;
+  text-align: center; min-height: 18px;
+  margin-bottom: 4px;
+}
+.login-logo-row {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 28px;
+}
+.login-hint {
+  font-size: 12px; color: rgba(255,255,255,0.22);
+  text-align: center; margin-top: 12px;
+}
+
+/* VIDEO EMBED */
+.video-wrap-outer { margin-bottom: 20px; border-radius: var(--r-sm); overflow: hidden; box-shadow: var(--shadow-md); }
+.video-label-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--dark); padding: 10px 14px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.6);
+}
+.video-label-bar .play-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--red); display: flex; align-items: center;
+  justify-content: center; font-size: 9px; color: white; flex-shrink: 0;
+}
+.video-wrap {
+  position: relative; width: 100%; padding-bottom: 56.25%;
+  background: #000; margin-bottom: 0;
+}
+.video-wrap iframe {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+}
+
+/* AVALIAÇÃO */
+.av-box {
+  background: #EDFFF5; border: 1.5px solid #1BB85A;
+  border-radius: var(--r); padding: 20px; margin-top: 24px;
+}
+.av-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px; font-weight: 700; color: #138A42;
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;
+}
+.av-desc { font-size: 13px; color: #1a6636; line-height: 1.5; margin-bottom: 14px; }
+.btn-avaliacao {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 16px 20px;
+  background: linear-gradient(135deg, #1BB85A, #138A42);
+  color: white; border: none; border-radius: var(--r);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px; font-weight: 800;
+  cursor: pointer; text-decoration: none;
+  box-shadow: 0 4px 16px rgba(27,184,90,0.35);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn-avaliacao:active { transform: scale(0.97); opacity: 0.9; }
+
+/* LOCK OVERLAY */
+.lock-overlay {
+  position: fixed; inset: 0;
+  background: rgba(30,30,30,0.97);
+  z-index: 8000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 32px; text-align: center;
+}
+.lock-overlay.hidden { display: none; }
+.lock-icon { font-size: 52px; margin-bottom: 16px; }
+.lock-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px; font-weight: 800; color: white;
+  margin-bottom: 10px; line-height: 1.2;
+}
+.lock-sub { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.6; margin-bottom: 28px; }
+.lock-btn {
+  background: var(--red); color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700; font-size: 15px;
+  padding: 15px 32px; border-radius: 100px;
+  border: none; cursor: pointer;
+}
+.mod-card.locked { opacity: 0.4; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div id="prog"></div>
+
+<!-- TOP BAR -->
+<!-- LOGIN CPF -->
+<div id="login-screen">
+  <div class="login-logo-row">
+    <div class="top-logo-dot" style="background:#5A5A6A;width:36px;height:36px;font-size:14px">S</div>
+    <div class="top-logo-dot" style="background:#C8102E;margin-left:-8px;width:36px;height:36px;font-size:14px">P</div>
+    <div class="top-logo-dot" style="background:#5A5A6A;margin-left:-8px;width:36px;height:36px;font-size:14px">O</div>
+    <div class="top-logo-dot" style="background:#5A5A6A;margin-left:-8px;width:36px;height:36px;font-size:14px">T</div>
+  </div>
+  <div class="login-title">Treinamento de Indução</div>
+  <div class="login-sub">Informe seu CPF para acessar<br>o material de treinamento.</div>
+  <input
+    type="tel"
+    id="cpf-input"
+    class="login-field"
+    placeholder="000.000.000-00"
+    maxlength="14"
+    autocomplete="off"
+    inputmode="numeric"
+    oninput="formatCPF(this)"
+    onkeydown="if(event.key==='Enter') validateCPF()"
+  />
+  <div class="login-error" id="login-error"></div>
+  <button class="login-btn" onclick="validateCPF()">Acessar Treinamento →</button>
+  <div class="login-hint">Dúvidas? Fale com seu Coordenador.</div>
+</div>
+
+
+<!-- LOCK OVERLAYS -->
+<div id="lock-mod2" class="lock-overlay hidden">
+  <div class="lock-icon">🔒</div>
+  <div class="lock-title">Módulo bloqueado</div>
+  <div class="lock-sub">Conclua a <strong style="color:white">Avaliação do Módulo 1</strong> para liberar este conteúdo.</div>
+  <button class="lock-btn" onclick="document.getElementById('lock-mod2').classList.add('hidden'); goInner('mod1','diadia')">Ir para Avaliação →</button>
+</div>
+<div id="lock-mod3" class="lock-overlay hidden">
+  <div class="lock-icon">🔒</div>
+  <div class="lock-title">Módulo bloqueado</div>
+  <div class="lock-sub">Conclua a <strong style="color:white">Avaliação do Módulo 2</strong> para liberar Aplicativos.</div>
+  <button class="lock-btn" onclick="document.getElementById('lock-mod3').classList.add('hidden'); goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">Ir para Avaliação →</button>
+</div>
+<div class="top-bar">
+  <div class="top-logo">
+    <div class="top-logo-dot" style="background:#5A5A6A">S</div>
+    <div class="top-logo-dot" style="background:#C8102E;margin-left:-8px">P</div>
+    <div class="top-logo-dot" style="background:#5A5A6A;margin-left:-8px">O</div>
+    <div class="top-logo-dot" style="background:#5A5A6A;margin-left:-8px">T</div>
+  </div>
+  <div class="top-module-label" id="topLabel">Início</div>
+</div>
+
+<!-- BOTTOM TAB BAR -->
+<nav class="bot-bar">
+  <button class="tab-btn active" onclick="goScreen('home',this,'Início')">
+    <span class="tab-icon">🏠</span>
+    <span class="tab-label">Início</span>
+  </button>
+  <button class="tab-btn" onclick="goScreen('mod1',this,'Módulo 1')">
+    <span class="tab-icon">🏢</span>
+    <span class="tab-label">Institucional</span>
+  </button>
+  <button class="tab-btn" onclick="goScreen('mod2',this,'Módulo 2')">
+    <span class="tab-icon">📱</span>
+    <span class="tab-label">Aplicativos</span>
+  </button>
+  <button class="tab-btn" onclick="goScreen('mod3',this,'Loja Perfeita')">
+    <span class="tab-icon">🏪</span>
+    <span class="tab-label">Execução</span>
+  </button>
+  <button class="tab-btn" onclick="goScreen('mod4',this,'KBDs')">
+    <span class="tab-icon">🔑</span>
+    <span class="tab-label">KBDs</span>
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN: HOME
+══════════════════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">● Projeto P&G — SDO</div>
+    <h1>Treinamento de<br><span>Indução</span></h1>
+    <p class="hero-sub">Bem-vindo à equipe SPOT! Tudo que você precisa para começar com excelência.</p>
+    <button class="hero-cta" onclick="goScreen('mod1', document.querySelectorAll('.tab-btn')[1], 'Institucional')">
+      Começar Treinamento →
+    </button>
+  </div>
+
+  <!-- Module Cards -->
+  <!-- ── MÓDULO 1: INSTITUCIONAL ── -->
+  <div style="padding:20px 20px 4px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--red);opacity:0.7">Módulo 1 — Institucional</div></div>
+  <div class="home-grid">
+    <div class="mod-card" style="--accent:#C8102E" onclick="goInner('mod1','spot')">
+      <div class="mod-card-num">Mod 1</div>
+      <div class="mod-card-title">Quem é a SPOT?</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#003087" onclick="goInner('mod1','pg')">
+      <div class="mod-card-num">Mod 1</div>
+      <div class="mod-card-title">Quem é a P&G?</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#5A5A6A" onclick="goInner('mod1','compliance')">
+      <div class="mod-card-num">Mod 1</div>
+      <div class="mod-card-title">Compliance</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#5A5A6A" onclick="goInner('mod1','adm')">
+      <div class="mod-card-num">Mod 1</div>
+      <div class="mod-card-title">ADM & Benefícios</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#5A5A6A" onclick="goInner('mod1','diadia')">
+      <div class="mod-card-num">Mod 1</div>
+      <div class="mod-card-title">Dia a Dia</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+  </div>
+
+  <!-- ── MÓDULO 2: EXECUÇÃO ── -->
+  <div style="padding:16px 20px 4px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#1BB85A;opacity:0.9">Módulo 2 — Execução</div></div>
+  <div class="home-grid">
+    <div class="mod-card" style="--accent:#1BB85A" onclick="goInner('mod3','loja')" data-lock="exec" data-lock="exec">
+      <div class="mod-card-num">Mod 2</div>
+      <div class="mod-card-title">Loja Perfeita</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#F5A623" onclick="goInner('mod3','sos')" data-lock="exec" data-lock="exec">
+      <div class="mod-card-num">Mod 2</div>
+      <div class="mod-card-title">SOS — Gôndola</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#7B68EE" onclick="goInner('mod3','pe')" data-lock="exec" data-lock="exec">
+      <div class="mod-card-num">Mod 2</div>
+      <div class="mod-card-title">Ponto Extra</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#E84855" onclick="goInner('mod3','cko')" data-lock="exec" data-lock="exec">
+      <div class="mod-card-num">Mod 2</div>
+      <div class="mod-card-title">Checkout</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#1BB85A" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="exec" data-lock="exec">
+      <div class="mod-card-num">Mod 2</div>
+      <div class="mod-card-title">KBDs</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+  </div>
+
+  <!-- ── MÓDULO 3: APLICATIVOS ── -->
+  <div style="padding:16px 20px 4px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#0099D8;opacity:0.9">Módulo 3 — Aplicativos</div></div>
+  <div class="home-grid">
+    <div class="mod-card" style="--accent:#1BB85A" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="apps" data-lock="exec">
+      <div class="mod-card-num">Mod 3</div>
+      <div class="mod-card-title">Sólides</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#C8102E" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="apps" data-lock="exec">
+      <div class="mod-card-num">Mod 3</div>
+      <div class="mod-card-title">S3 SPOT</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#0099D8" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="apps" data-lock="exec">
+      <div class="mod-card-num">Mod 3</div>
+      <div class="mod-card-title">RetailX</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#003087" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="apps" data-lock="exec">
+      <div class="mod-card-num">Mod 3</div>
+      <div class="mod-card-title">Portal SPOT</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+  </div>
+
+  <!-- ── MÓDULO 4: LEITURAS ── -->
+  <div style="padding:16px 20px 4px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#F5A623;opacity:0.9">Módulo 4 — Como Realizar Leituras</div></div>
+  <div class="home-grid">
+    <div class="mod-card" style="--accent:#F5A623" onclick="goInner('mod3','sos')" data-lock="exec">
+      <div class="mod-card-num">Mod 4</div>
+      <div class="mod-card-title">SOS</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#E84855" onclick="goInner('mod3','cko')" data-lock="exec">
+      <div class="mod-card-num">Mod 4</div>
+      <div class="mod-card-title">CKO</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#7B68EE" onclick="goInner('mod3','pe')" data-lock="exec">
+      <div class="mod-card-num">Mod 4</div>
+      <div class="mod-card-title">PE — Ponto Extra</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#1BB85A" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="exec">
+      <div class="mod-card-num">Mod 4</div>
+      <div class="mod-card-title">KBD</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+    <div class="mod-card" style="--accent:#C8102E" onclick="goInner('mod3','sos')" data-lock="exec">
+      <div class="mod-card-num">Mod 4</div>
+      <div class="mod-card-title">Alerta Virtual</div>
+      <div class="mod-card-arrow">→</div>
+    </div>
+  </div>
+
+  <div style="height:24px"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN: MOD 1 — INSTITUCIONAL
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-mod1">
+
+  <div class="sub-nav">
+    <button class="sub-tab active" onclick="goInner('mod1','spot',this)">SPOT</button>
+    <button class="sub-tab" onclick="goInner('mod1','pg',this)">P&G</button>
+    <button class="sub-tab" onclick="goInner('mod1','compliance',this)">Compliance</button>
+    <button class="sub-tab" onclick="goInner('mod1','adm',this)">ADM</button>
+    <button class="sub-tab" onclick="goInner('mod1','diadia',this)">Dia a Dia</button>
+  </div>
+
+  <!-- ── SPOT ── -->
+  <div class="inner-screen active" id="inner-mod1-spot">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 1</div>
+      <h2 class="sec-title">Quem é a <span>SPOT?</span></h2>
+    </div>
+
+    <div class="pad">
+<a href="https://youtu.be/yOk0YLHv7Vc" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/yOk0YLHv7Vc/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Quem é a SPOT?">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Quem é a SPOT?</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="stats-row mb20">
+        <div class="stat-c"><div class="n">71k</div><div class="l">PDVs em 4.200 municípios</div></div>
+        <div class="stat-c"><div class="n">9,9M</div><div class="l">Visitas em 2024</div></div>
+        <div class="stat-c"><div class="n">11k</div><div class="l">Colaboradores</div></div>
+      </div>
+      <div class="stats-row two mb20">
+        <div class="stat-c"><div class="n">26+</div><div class="l">Estados + DF</div></div>
+        <div class="stat-c"><div class="n">3,6%</div><div class="l">Turnover — menor do setor</div></div>
+      </div>
+
+      <div class="info blue mb20">
+        <span class="info-icon">📍</span>
+        <div class="info-body">"Spot" = ponto onde algo começa. A luz que expõe uma necessidade. <strong>"Com foco, transformamos estratégia em execução."</strong></div>
+      </div>
+
+      <h3 class="sub mb12">Nossa Pirâmide</h3>
+      <div class="pyramid mb20">
+        <div class="pyr-row"><div class="pyr-name">FUTURO</div><div class="pyr-detail">Inovação · Retail Cool Hunt</div></div>
+        <div class="pyr-row"><div class="pyr-name">CULTURA</div><div class="pyr-detail">Programas · Treinamentos · Incentivo</div></div>
+        <div class="pyr-row"><div class="pyr-name">INTELIGÊNCIA</div><div class="pyr-detail">Ferramentas · Dashboards · Processos</div></div>
+        <div class="pyr-row"><div class="pyr-name">PDV</div><div class="pyr-detail">Execução · Promotores · Repositores</div></div>
+      </div>
+
+      <h3 class="sub mb12">Nossos 7 Valores</h3>
+      <div class="value-card"><div class="value-name">🔨 Mão na Massa</div><div class="value-text">Não medimos esforços para achar soluções. Se está no nosso caminho, fazemos acontecer.</div></div>
+      <div class="value-card"><div class="value-name">✅ Disciplina na Entrega</div><div class="value-text">Acompanhamos, geramos tração, ajustamos e entregamos — somos orientados por nossas promessas.</div></div>
+      <div class="value-card"><div class="value-name">📢 Espírito Provocador</div><div class="value-text">Usamos nossa experiência para colocar o que precisa ser feito na mesa e recomendar ações.</div></div>
+      <div class="value-card"><div class="value-name">👥 Gostamos de Pessoas</div><div class="value-text">Praticamos a escuta ativa. Relação ética com colaboradores e clientes, sempre buscando soluções.</div></div>
+      <div class="value-card"><div class="value-name">🔄 Versatilidade</div><div class="value-text">Visão do todo com atenção aos detalhes. Somos curiosos para aprender o que não conhecemos.</div></div>
+      <div class="value-card"><div class="value-name">⚙️ Otimizar Sempre</div><div class="value-text">Através de pessoas, processos e tecnologia, entregamos mais e melhor, sempre.</div></div>
+      <div class="value-card mb20"><div class="value-name">🛡️ Fazemos o Correto</div><div class="value-text">Transparência e honestidade. Lidamos com o erro de forma direta, focando em soluções.</div></div>
+
+      <div class="nav-row">
+        <button class="btn-next" onclick="goInner('mod1','pg')">P&G →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── P&G ── -->
+  <div class="inner-screen" id="inner-mod1-pg">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 1</div>
+      <h2 class="sec-title">Quem é a <span>P&G?</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/bEdpoNnfibI" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/bEdpoNnfibI/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Quem é a P&G?">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Quem é a P&G?</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="stats-row mb20">
+        <div class="stat-c"><div class="n">189</div><div class="l">Anos de história</div></div>
+        <div class="stat-c"><div class="n">180+</div><div class="l">Países</div></div>
+        <div class="stat-c"><div class="n">2</div><div class="l">Projetos SPOT</div></div>
+      </div>
+
+      <h3 class="sub mb12">História</h3>
+      <div class="timeline mb20">
+        <div class="tl-item"><div class="tl-year">1837</div><div class="tl-text">Fundação por William Procter (velas) e James Gamble (sabão)</div></div>
+        <div class="tl-item"><div class="tl-year">1887</div><div class="tl-text">Primeira empresa a oferecer participação nos lucros aos funcionários</div></div>
+        <div class="tl-item"><div class="tl-year">1946</div><div class="tl-text">Lançamento do Tide — revolução no mercado de lava-roupas</div></div>
+        <div class="tl-item"><div class="tl-year">1961</div><div class="tl-text">Lançamento do Pampers — primeira fralda descartável moderna</div></div>
+        <div class="tl-item"><div class="tl-year">Hoje</div><div class="tl-text">Líder mundial em bens de consumo — missão: tocar e melhorar a vida das pessoas</div></div>
+      </div>
+
+      <div class="card mb12">
+        <div class="card-title">🛍️ Projeto SDO — Higiene & Beleza</div>
+        <div class="chips mt8">
+          <span class="chip chip-blue">Gillette</span>
+          <span class="chip chip-blue">Vênus</span>
+          <span class="chip chip-blue">Pantene</span>
+          <span class="chip chip-blue">Head & Shoulders</span>
+          <span class="chip chip-blue">Herbal Essences</span>
+          <span class="chip chip-blue">Aussie</span>
+          <span class="chip chip-blue">Pampers</span>
+          <span class="chip chip-blue">Oral-B</span>
+          <span class="chip chip-blue">Ariel</span>
+          <span class="chip chip-blue">Downy</span>
+          <span class="chip chip-blue">Always</span>
+          <span class="chip chip-blue">Old Spice</span>
+          <span class="chip chip-blue">Secret</span>
+        </div>
+      </div>
+      <div class="card mb20">
+        <div class="card-title">💊 Projeto PHC — Medicamentos</div>
+        <div class="chips mt8">
+          <span class="chip chip-green">Vick</span>
+          <span class="chip chip-green">Sonozz</span>
+          <span class="chip chip-green">Cebion</span>
+          <span class="chip chip-green">Clearblue</span>
+          <span class="chip chip-green">Citoneurin</span>
+          <span class="chip chip-green">Metamucil</span>
+          <span class="chip chip-green">Femibion</span>
+          <span class="chip chip-green">Alginac</span>
+          <span class="chip chip-green">Flexive CDM</span>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod1','spot')">← SPOT</button>
+        <button class="btn-next" onclick="goInner('mod1','compliance')">Compliance →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── COMPLIANCE ── -->
+  <div class="inner-screen" id="inner-mod1-compliance">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 1</div>
+      <h2 class="sec-title"><span>Compliance</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/bVZM1xbnVXs" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/bVZM1xbnVXs/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Compliance">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Compliance</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="info blue mb16">
+        <span class="info-icon">📘</span>
+        <div class="info-body"><strong>O que é Compliance?</strong> Conjunto de práticas que garante que a empresa atue conforme leis, normas internas e padrões éticos — reduzindo riscos de fraudes, corrupção e vazamento de dados.</div>
+      </div>
+
+      <div class="card mb12">
+        <div class="card-title">🔒 Segregação</div>
+        <div class="card-text">Separar pessoas, processos e informações entre clientes e projetos diferentes. Nunca misture dados de um cliente com outro.</div>
+      </div>
+      <div class="card mb12">
+        <div class="card-title">📄 Confidencialidade</div>
+        <div class="card-text">Proteger dados sensíveis do cliente. Mesmo sem intenção, o compartilhamento pode configurar violação.</div>
+      </div>
+      <div class="card mb20">
+        <div class="card-title">⚖️ Antitruste</div>
+        <div class="card-text">Leis que impedem troca de informações entre concorrentes. Nunca discuta preços ou estratégias entre marcas concorrentes.</div>
+      </div>
+
+      <h3 class="sub mb12">NUNCA podemos:</h3>
+      <div class="card mb20">
+        <ul class="x-list">
+          <li>Trocar dados, comparativos e usar materiais de outro cliente</li>
+          <li>Discutir preços ou campanhas entre marcas concorrentes</li>
+          <li>Mostrar fotos, apps ou relatórios de um cliente para outro</li>
+          <li>Perguntar sobre estratégia de visitação de outro cliente</li>
+          <li>Comparar salários ou benefícios entre diferentes empresas</li>
+        </ul>
+      </div>
+
+      <div class="info red mb20">
+        <span class="info-icon">🚨</span>
+        <div class="info-body">Qualquer suspeita deve ser comunicada em <strong>24h úteis</strong> para <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9cf3e9eaf5f8f3eef5fddcefecf3e8eceef3f1f3b2fff3f1b2feee">[email&#160;protected]</a></strong>. Responsabilidade: civil, trabalhista e criminal.</div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod1','pg')">← P&G</button>
+        <button class="btn-next" onclick="goInner('mod1','adm')">ADM →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── ADM ── -->
+  <div class="inner-screen" id="inner-mod1-adm">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 1</div>
+      <h2 class="sec-title">ADM & <span>Benefícios</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/kCZ6BfJYE6U" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/kCZ6BfJYE6U/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Processos ADM">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Processos ADM</div>
+        </div>
+      </div>
+    </a>
+
+      <h3 class="sub mb12">Jornada de Trabalho</h3>
+      <div class="schedule-card mb10">
+        <div class="sch-type">Full Time</div>
+        <div class="sch-hours">44h/semana</div>
+        <div class="sch-days">Seg–Sex: 07h às 16h · Sábado: 07h às 11h</div>
+      </div>
+      <div class="schedule-card mb10">
+        <div class="sch-type">Part Time 36h</div>
+        <div class="sch-hours">36h/semana</div>
+        <div class="sch-days">Seg–Sáb: 07h às 13h</div>
+      </div>
+      <div class="schedule-card mb20">
+        <div class="sch-type">Part Time 24h</div>
+        <div class="sch-hours">24h/semana</div>
+        <div class="sch-days">Seg–Sáb: 08h às 12h</div>
+      </div>
+
+      <div class="info red mb20">
+        <span class="info-icon">⚠️</span>
+        <div class="info-body">Não é autorizado trabalho fora da jornada, horas extras nem atividades aos sábados, domingos e feriados (exceto conforme escala acima).</div>
+      </div>
+
+      <h3 class="sub mb12">Ferramentas de Trabalho</h3>
+      <div class="card mb20">
+        <ul class="check-list">
+          <li><strong>Uniforme</strong> — Camiseta + Bota EPI + Crachá. Termo de uso e responsabilidade.</li>
+          <li><strong>Celular Corporativo</strong> — Para fixos e cobertura de afastamento.</li>
+          <li><strong>Estilete & Trena</strong> — Para medições no PDV (SOS e reposição).</li>
+          <li><strong>Veículo Frota</strong> — Uso exclusivo para trabalho. Abastecimento: cartão Veloe Go.</li>
+        </ul>
+      </div>
+
+      <h3 class="sub mb12">Benefícios</h3>
+      <div class="card mb20">
+        <ul class="check-list">
+          <li><strong>⛽ Vale Combustível</strong> — Fixos: Veloe Go (dia 20). Temporários: conta corrente a cada 15 dias.</li>
+          <li><strong>🍽️ Vale Refeição</strong> — Fixos: Alelo, final do mês. Temporários: conta corrente a cada 15 dias.</li>
+          <li><strong>🏥 Plano de Saúde</strong> — Fixos: Unimed por coparticipação. Sem adição de dependentes.</li>
+          <li><strong>🛡️ Seguro de Vida</strong> — Porto Seguro. Automático após admissão. Inclui auxílio funeral.</li>
+          <li><strong>🏆 Club SPOT</strong> — Programa de pontos via Premmiar. Atrelado a campanhas sazonais.</li>
+        </ul>
+      </div>
+
+      <div class="info green mb20">
+        <span class="info-icon">🌐</span>
+        <div class="info-body"><strong>Portal SPOT:</strong> tools.spotpromo.com.br — Conclua os cursos em até <strong>72 horas</strong>. A conclusão está atrelada ao pagamento.</div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod1','compliance')">← Compliance</button>
+        <button class="btn-next" onclick="goInner('mod1','diadia')">Dia a Dia →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── DIA A DIA ── -->
+  <div class="inner-screen" id="inner-mod1-diadia">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 1</div>
+      <h2 class="sec-title">Dia a Dia & <span>Atividades</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/CHNa5dtp-Bc" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/CHNa5dtp-Bc/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Dia a Dia">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Dia a Dia</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="info orange mb20">
+        <span class="info-icon">🏠</span>
+        <div class="info-body"><strong>Antes de sair:</strong> Confira celular, uniforme e crachá. Sincronize os apps com boa conexão. Revise pendências da visita anterior.</div>
+      </div>
+
+      <h3 class="sub mb12">As 4 Fases da Visita Perfeita</h3>
+      <div class="phase-card">
+        <div class="phase-num">01</div>
+        <div class="phase-title">Preparação e Planejamento</div>
+        <ul class="phase-list">
+          <li>Sincronize o Retail-X ANTES de iniciar qualquer leitura</li>
+          <li>Planeje em local com bom sinal Wi-Fi ou 4G/5G</li>
+          <li>Nunca saia da tela até a sincronização finalizar</li>
+          <li>Revise o Guia de PDV, MOP e pendências anteriores</li>
+        </ul>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">02</div>
+        <div class="phase-title">Chegada e Execução de Prioridades</div>
+        <ul class="phase-list">
+          <li>Assine o livro de presença e identifique-se ao gerente</li>
+          <li>Relacionamento é sua melhor ferramenta!</li>
+          <li>Diagnóstico rápido — verifique oportunidades anteriores</li>
+          <li>Prioridade máxima: abasteça rupturas começando pelos CHECKOUTS</li>
+        </ul>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">03</div>
+        <div class="phase-title">Abastecimento Estratégico</div>
+        <ul class="phase-list">
+          <li>Ordem: 1º Sistemas · 2º Higiene Oral · 3º Fraldas</li>
+          <li>Garanta o cumprimento do planograma</li>
+          <li>Canal Farma: atenção especial a Cuidados com a Saúde</li>
+          <li>Consulte o MOP para pontos extras negociados</li>
+          <li>Verifique e corrija precificação</li>
+        </ul>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">04</div>
+        <div class="phase-title">Coleta de Dados e Fechamento</div>
+        <ul class="phase-list">
+          <li>Realize todas as leituras no App conforme frequência</li>
+          <li>Registre ações da concorrência e novas oportunidades</li>
+          <li>CRUCIAL: sincronize o Retail-X APÓS finalizar tudo</li>
+        </ul>
+      </div>
+
+      <div class="sect-gap"></div>
+      <h3 class="sub mb12">Atividades do Promotor</h3>
+      <div class="card mb12">
+        <div class="card-title">📦 Distribuição</div>
+        <div class="card-text">Abastecimento e reposição em gôndolas, pontos extras e checkouts. Controle de vencimentos (FIFO). Influenciar correção de rupturas.</div>
+      </div>
+      <div class="card mb12">
+        <div class="card-title">🏪 Gôndola</div>
+        <div class="card-text">Mudanças de layout e planograma conforme Guia de Execução no PDV. Garantir organização e limpeza.</div>
+      </div>
+      <div class="card mb12">
+        <div class="card-title">🎯 Merchandising</div>
+        <div class="card-text">Garantir pontos extras negociados, conquistar novos pontos e aplicar materiais promocionais (POP).</div>
+      </div>
+      <div class="card mb20">
+        <div class="card-title">🏷️ Precificação</div>
+        <div class="card-text">Garantir etiquetas de preço atualizadas em gôndolas, pontos extras e checkouts.</div>
+      </div>
+
+<div class="av-box">
+      <div class="av-title">✅ Avaliação — Módulo 1 — Institucional</div>
+      <div class="av-desc">Assista todos os vídeos do Módulo 1 e responda a avaliação para liberar os próximos conteúdos.</div>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfHtmhpJlTMkJ5Jc4jAyTeo1bXhBXXAHAy_m2ECuKjh2TEUFA/viewform" target="_blank" class="btn-avaliacao" onclick="markModuleDone(1)">
+        <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 1
+      </a>
+    </div>
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod1','adm')">← ADM</button>
+        <button class="btn-next" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[3], 'Execução')">Execução →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+</div><!-- /screen-mod1 -->
+
+<!-- ══════════════════════════════════════════════
+     SCREEN: MOD 2 — APLICATIVOS
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-mod2">
+  <div class="sec-head mb20">
+    <div class="sec-label">Módulo 3</div>
+    <h2 class="sec-title"><span>Aplicativos</span></h2>
+  </div>
+  <div class="pad">
+    <div class="info blue mb20">
+      <span class="info-icon">📲</span>
+      <div class="info-body">Cada aplicativo tem um vídeo de treinamento no Portal SPOT. Assista antes de usar em campo.</div>
+    </div>
+
+    <div class="app-card" style="--app-color:#1BB85A">
+<a href="https://youtu.be/clb7_0xtj9c" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/clb7_0xtj9c/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Tutorial Sólides">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Tutorial Sólides</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="app-name">🟢 Sólides</div>
+      <div class="app-desc">Plataforma de RH da SPOT para acesso a informações pessoais, ponto e documentos.</div>
+      <ul class="feat-list">
+        <li>Registro e marcação de ponto</li>
+        <li>Acesso a folha de ponto</li>
+        <li>Solicitação de correção do ponto e envio de atestado</li>
+        <li>Controle e gestão da folha de ponto</li>
+      </ul>
+    </div>
+
+    <div class="app-card mt14" style="--app-color:#0099D8">
+<a href="https://youtu.be/668J-DaX7lo" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/668J-DaX7lo/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Tutorial RetailX">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Tutorial RetailX</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="app-name">🔵 Retail-X</div>
+      <div class="app-desc">App principal de execução em campo para leituras e auditorias no PDV.</div>
+      <ul class="feat-list">
+        <li>Leituras de gôndola (SOS), pontos extras, checkouts e KBD</li>
+        <li>Registro de Alertas virtuais</li>
+        <li>Marcação de Check-in e Check-out</li>
+        <li>Anotações para a próxima visita</li>
+      </ul>
+    </div>
+
+    <div class="app-card mt14" style="--app-color:#C8102E">
+<a href="https://youtu.be/Kc-cLRa3IBA" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/Kc-cLRa3IBA/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Como Navegar no S3">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Como Navegar no S3</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="app-name">🔴 S3 SPOT</div>
+      <div class="app-desc">Central de suporte e chamados internos da SPOT.</div>
+      <ul class="feat-list">
+        <li>Consultar roteiro de visita</li>
+        <li>Abrir chamados para suporte</li>
+        <li>Realizar check-in e check-out</li>
+        <li>Acessar a biblioteca virtual</li>
+        <li>Acesso a comunicados internos</li>
+      </ul>
+    </div>
+
+    <div class="app-card mt14 mb20" style="--app-color:#003087">
+<a href="https://youtu.be/RP-dizXZzFI" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/RP-dizXZzFI/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Portal SPOT">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Portal SPOT</div>
+        </div>
+      </div>
+    </a>
+      <div class="app-name">🔵 Portal SPOT</div>
+      <div class="app-desc">Plataforma de treinamentos, cursos obrigatórios e informações do colaborador. Acesse em tools.spotpromo.com.br</div>
+      <ul class="feat-list">
+        <li>Cursos obrigatórios (EPI)</li>
+        <li>Conclua os cursos obrigatórios em até 72 horas para receber os benefícios</li>
+        <li>Acesso a holerites e consulta de pagamentos</li>
+        <li>Acesso a informações do colaborador</li>
+      </ul>
+    </div>
+
+<div class="av-box">
+      <div class="av-title">✅ Avaliação — Módulo 3 — Aplicativos</div>
+      <div class="av-desc">Conclua a avaliação do Módulo 3 para finalizar o treinamento.</div>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdemdRojPPDKcoLxcaY1p6w7G88VoaJvHSKU54m-sgA25HuOg/viewform?usp=header" target="_blank" class="btn-avaliacao" onclick="markModuleDone(3)">
+        <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 3
+      </a>
+    </div>
+    <div class="nav-row mb24">
+      <button class="btn-prev" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[3], 'Execução')">← Execução</button>
+      <button class="btn-next" onclick="goScreen('home', document.querySelectorAll('.tab-btn')[0], 'Início')">🏁 Concluir Treinamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN: MOD 3 — EXECUÇÃO (Loja Perfeita, SOS, PE, CKO)
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-mod3">
+
+  <div class="sub-nav">
+    <button class="sub-tab active" onclick="goInner('mod3','loja',this)">Loja Perfeita</button>
+    <button class="sub-tab" onclick="goInner('mod3','sos',this)">SOS</button>
+    <button class="sub-tab" onclick="goInner('mod3','pe',this)">Ponto Extra</button>
+    <button class="sub-tab" onclick="goInner('mod3','cko',this)">Checkout</button>
+  </div>
+
+  <!-- ── LOJA PERFEITA ── -->
+  <div class="inner-screen active" id="inner-mod3-loja">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title"><span>Loja Perfeita</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/zxkTzsZf8rw" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/zxkTzsZf8rw/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Lojas Perfeitas">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Lojas Perfeitas</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="info blue mb20">
+        <span class="info-icon">🎯</span>
+        <div class="info-body">Programa que classifica a qualidade de execução da loja através do cumprimento de critérios de visibilidade. Para ser PERFEITA: <strong>acima de 90 pontos</strong> — versão 4.0.</div>
+      </div>
+
+      <h3 class="sub mb12">Os 4 Blocos de Execução</h3>
+      <div class="blocks-grid mb20">
+        <button class="block-btn sos" onclick="goInner('mod3','sos')">
+          <div class="block-abbr">SOS</div>
+          <div class="block-name">Share of Shelf Gôndola</div>
+          <div class="block-arrow">→ Mod 4</div>
+        </button>
+        <button class="block-btn pe" onclick="goInner('mod3','pe')">
+          <div class="block-abbr">PE</div>
+          <div class="block-name">Ponto Extra</div>
+          <div class="block-arrow">→ Mod 5</div>
+        </button>
+        <button class="block-btn cko" onclick="goInner('mod3','cko')">
+          <div class="block-abbr">CKO</div>
+          <div class="block-name">Checkout</div>
+          <div class="block-arrow">→ Mod 6</div>
+        </button>
+        <button class="block-btn kbd" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">
+          <div class="block-abbr">KBD</div>
+          <div class="block-name">Key Business Drivers</div>
+          <div class="block-arrow">→ Mod 7</div>
+        </button>
+      </div>
+
+      <div class="info green mb20">
+        <span class="info-icon">🏆</span>
+        <div class="info-body">Toque em cada bloco para ver o módulo detalhado. A pontuação varia por contrato e canal — consulte sempre o MOP da sua loja.</div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-next" onclick="goInner('mod3','sos')">SOS →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── SOS ── -->
+  <div class="inner-screen" id="inner-mod3-sos">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title">SOS — <span>Gôndola</span></h2>
+    </div>
+    <div class="pad">
+
+<a href="https://youtu.be/WdpWqlEpYlU" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/WdpWqlEpYlU/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — SOS Gôndola">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — SOS Gôndola</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="info orange mb20">
+        <span class="info-icon">📐</span>
+        <div class="info-body"><strong>Share of Shelf</strong> = participação de gôndola da nossa marca vs total categoria. Medido em <strong>centímetros</strong> (ganchos para Gillette, Vênus e Escovas). Frequência: <strong>mensal</strong>.</div>
+      </div>
+
+      <h3 class="sub mb12">Cálculo — Exemplo Downy</h3>
+      <div class="formula mb20">
+        Medida Downy: 600cm<br>
+        Medida Categoria: 3.000cm<br>
+        <br>
+        600 ÷ 3.000 = <span class="result">20% SOS</span>
+      </div>
+
+      <div class="acc mb20">
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Como medir — Regras Gerais
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content">
+              <ul class="check-list">
+                <li>1° Medida TOTAL da CATEGORIA → 2° Medida TOTAL da MARCA</li>
+                <li>Use sempre a TRENA — medir em centímetros</li>
+                <li>Gillette, Vênus e Escovas: contar GANCHOS, não centímetros</li>
+                <li>Prateleiras acima de 2m de altura NÃO contam para SOS</li>
+                <li>Packs: cada frente = 1 gancho (categorias de ganchos)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Ponto Natural — Regras
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content">
+              <p><strong>Ponto Natural</strong> = local FIXO onde estão nossos produtos E os da concorrência.</p>
+              <br>
+              <p><strong>Sem ponto natural:</strong> zere a medida (colocar "0") + foto do corredor + justificar no Retail-X.</p>
+              <br>
+              <p><strong>Sem gôndola regular:</strong> Se a exposição for apenas em PE permanente (ponta, ilha), esse passa a ser o Ponto Natural.</p>
+              <br>
+              <p><strong>Dupla exposição:</strong> P&G + concorrentes → some os dois SOS. Apenas P&G → considera como Ponto Extra.</p>
+              <br>
+              <p><strong>C&C — Pallets:</strong> contam apenas se estiverem precificados.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Metodologia por Categoria
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content" style="padding-left:0;padding-right:0;padding-bottom:0">
+              <div class="tbl-wrap">
+                <table>
+                  <tr><th>Categoria</th><th>Medir em</th><th>NÃO medir</th></tr>
+                  <tr><td><strong>Gillette</strong></td><td>Ganchos — Sistemas e Descartáveis</td><td>Ceras, depilatório elétrico</td></tr>
+                  <tr><td><strong>Vênus</strong></td><td>Ganchos — Sistemas e Descartáveis</td><td>Ceras, depilatório elétrico</td></tr>
+                  <tr><td><strong>Old Spice / Gillette Deo</strong></td><td>cm — Desodorantes Masculinos</td><td>Desodorantes Femininos, colônias</td></tr>
+                  <tr><td><strong>Secret</strong></td><td>cm — Desodorantes Femininos</td><td>Desodorantes Masculinos</td></tr>
+                  <tr><td><strong>Oral-B Creme</strong></td><td>cm — Cremes dentais (incl. infantis)</td><td>Fio dental, enxaguatório</td></tr>
+                  <tr><td><strong>Oral-B Escovas</strong></td><td>Ganchos — Escovas manuais</td><td>Limpador de língua, porta-escova</td></tr>
+                  <tr><td><strong>Pantene / H&S / Aussie</strong></td><td>cm — Shampoo + CD + Tratamento</td><td>Shampoos infantis e medicinais</td></tr>
+                  <tr><td><strong>Always</strong></td><td>cm — Absorventes externos</td><td>Protetores diários, internos</td></tr>
+                  <tr><td><strong>Pampers</strong></td><td>cm — Fraldas infantis</td><td>Fraldas geriátricas</td></tr>
+                  <tr><td><strong>Downy</strong></td><td>cm — Amaciantes concentrados</td><td>Sabão, tira-manchas, Comfort Boom</td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod3','loja')">← Loja Perfeita</button>
+        <button class="btn-next" onclick="goInner('mod3','pe')">Ponto Extra →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── PONTO EXTRA ── -->
+  <div class="inner-screen" id="inner-mod3-pe">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title"><span>Ponto Extra</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/0oS-v3Wi0a0" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/0oS-v3Wi0a0/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Aprendendo sobre MOP">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Aprendendo sobre MOP</div>
+        </div>
+      </div>
+    </a>
+      <div class="info" style="background:#F0EEFF;border-left:3px solid #7B68EE" class="mb20">
+        <span class="info-icon">📌</span>
+        <div class="info-body"><strong>Ponto Extra</strong> = execução incremental ao ponto natural. Qualquer espaço adicional onde nossos produtos são expostos para venda além da gôndola regular.</div>
+      </div>
+      <div class="sect-gap"></div>
+
+      <h3 class="sub mb12">Tipos de Pontos Extras</h3>
+      <div class="pe-grid mb20">
+        <div class="pe-card"><div class="pe-name">🏝️ Ilha</div><div class="pe-tag">Grande · Alimentar/Farma · HB</div></div>
+        <div class="pe-card"><div class="pe-name">📐 Ponta de Gôndola</div><div class="pe-tag">Grande · Alimentar/Farma · HB</div></div>
+        <div class="pe-card"><div class="pe-name">🗂️ Display de Chão</div><div class="pe-tag">Médio · Alim/Farma · HB + PHC</div></div>
+        <div class="pe-card"><div class="pe-name">🧾 Display Balcão</div><div class="pe-tag">Médio · Só Farma · HB + PHC</div></div>
+        <div class="pe-card"><div class="pe-name">🪝 Clipstrip</div><div class="pe-tag">Pequeno · Alim/Farma · HB + PHC</div></div>
+        <div class="pe-card"><div class="pe-name">🛒 Ponta de Checkout</div><div class="pe-tag">Só Alimentar · HB</div></div>
+        <div class="pe-card"><div class="pe-name">🏠 Casinha CKO PHC</div><div class="pe-tag">Só Farma · PHC</div></div>
+        <div class="pe-card"><div class="pe-name">📚 Prateleira</div><div class="pe-tag">Só Farma · PHC</div></div>
+      </div>
+
+      <div class="acc mb20">
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 O que NÃO é válido como PE
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content">
+              <ul class="x-list">
+                <li><strong>Carrinho</strong> — pode ser retirado a qualquer momento; sem permanência fixa.</li>
+                <li><strong>Móveis da loja para outros fins</strong> — panfletos ou exposição que não seja de produtos para venda.</li>
+              </ul>
+              <p style="margin-top:12px;font-size:13px">O ponto extra deve ter <strong>permanência fixa</strong> na loja para ser considerado válido.</p>
+            </div>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Ponta de Gôndola — Regras
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content">
+              <ul class="check-list">
+                <li>Fica nas extremidades das gôndolas</li>
+                <li>O consumidor NÃO consegue passar por trás do móvel</li>
+                <li>Pode ser de uma ou várias marcas/categorias</li>
+                <li>Pode usar móvel da loja OU móvel personalizado P&G</li>
+                <li>Leitura de TODAS as faces — pontas do cliente também</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info green mb20">
+        <span class="info-icon">💰</span>
+        <div class="info-body">Use o relacionamento com o gerente para negociar pontos adicionais além do MOP. Cada PE a mais = mais visibilidade e vendas!</div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod3','sos')">← SOS</button>
+        <button class="btn-next" onclick="goInner('mod3','cko')">Checkout →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── CHECKOUT ── -->
+  <div class="inner-screen" id="inner-mod3-cko">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title"><span>Checkout</span> — CKO</h2>
+    </div>
+    <div class="pad">
+      <div class="info red mb20">
+        <span class="info-icon">🔥</span>
+        <div class="info-body"><strong>O ponto mais quente da loja!</strong> Todos os clientes passam aqui. Presença no CKO gera venda por impulso no momento decisivo.</div>
+      </div>
+
+      <h3 class="sub mb12">MVP — Produtos Válidos no CKO</h3>
+      <div class="card mb20">
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#1565C0">M</div>
+          <div class="mvp-info"><div class="mvp-brand">Mach 3</div><div class="mvp-product">Aparelhos (todos os itens) + Cargas Mach 3 (todos os itens)</div></div>
+        </div>
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#6A1B9A">V</div>
+          <div class="mvp-info"><div class="mvp-brand">Vênus</div><div class="mvp-product">Sistemas e Descartáveis (todos os itens)</div></div>
+        </div>
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#E65100">P</div>
+          <div class="mvp-info"><div class="mvp-brand">Presto 3</div><div class="mvp-product">Apenas Presto 3 <strong>Masculino</strong> — feminino NÃO vale no CKO</div></div>
+        </div>
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#00838F">O</div>
+          <div class="mvp-info"><div class="mvp-brand">Oral-B Escovas</div><div class="mvp-product">Manuais e Elétricas. Rec.: Indicator e Black. Apenas LASA e C&C.</div></div>
+        </div>
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#2E7D32">P</div>
+          <div class="mvp-info"><div class="mvp-brand">Pantene</div><div class="mvp-product">Ampolas (pack e unitária) + Óleo Milagroso. C&C: também Máscara Bond Repair.</div></div>
+        </div>
+      </div>
+
+      <div class="info orange mb20">
+        <span class="info-icon">📦</span>
+        <div class="info-body"><strong>Cartonados:</strong> Podem ser executados no CKO, válidos para penetração. Use como segunda alternativa quando não for possível o produto unitário.</div>
+      </div>
+
+      <div class="acc mb20">
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Tipos de Objetivo de CKO
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content" style="padding-left:0;padding-right:0;padding-bottom:0">
+              <div class="tbl-wrap">
+                <table>
+                  <tr><th>Contrato</th><th>Objetivo LP</th></tr>
+                  <tr><td>JBP/LEGO — Farma (até 3 CKOs)</td><td>Penetração % ou Papafila ou Paredão (1 CKO)</td></tr>
+                  <tr><td>JBP/LEGO — Farma (acima de 3)</td><td>Penetração % ou Papafila ou Paredão (2 CKOs)</td></tr>
+                  <tr><td>JBP/LEGO — Alimentar</td><td>Penetração variável por rede</td></tr>
+                  <tr><td>Store Platform</td><td>Penetração 40% / 60% / 75%</td></tr>
+                  <tr><td>Store Platform</td><td>Papafila / Paredão</td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod3','pe')">← Ponto Extra</button>
+        <button class="btn-next" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">Aplicativos →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+</div><!-- /screen-mod3 -->
+
+<!-- ══════════════════════════════════════════════
+     SCREEN: MOD 4 — KBDs
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-mod4">
+  <div class="sec-head mb20">
+    <div class="sec-label">Módulo 7</div>
+    <h2 class="sec-title">KBDs — <span>Key Business Drivers</span></h2>
+  </div>
+  <div class="pad">
+    <div class="info green mb20">
+      <span class="info-icon">📊</span>
+      <div class="info-body"><strong>KBDs</strong> são direcionais de execução por categoria que trazem melhor visibilidade ao consumidor e aumento nas vendas. Respondidos via Retail-X.</div>
+    </div>
+
+    <div class="acc mb20">
+      <div class="acc-item">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          🔹 Regras Gerais
+          <span class="acc-chevron">+</span>
+        </div>
+        <div class="acc-body">
+          <div class="acc-content">
+            <ul class="check-list">
+              <li><strong>Loja com TODOS os produtos:</strong> KBD OK se executar tudo</li>
+              <li><strong>Loja com ALGUNS produtos:</strong> KBD OK com os disponíveis</li>
+              <li><strong>Loja com NENHUM:</strong> KBD não executado / não válido</li>
+              <li><strong>"E":</strong> todos disponíveis devem ser executados</li>
+              <li><strong>"OU":</strong> basta um produto executado</li>
+              <li><strong>Produto ausente:</strong> digitar "1" no Retail-X + selecionar o motivo</li>
+              <li>Medição = mesma regra do SOS (cm ou ganchos)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kbd-brand">Always</div>
+      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de Always temos pelo menos 70% do espaço com versões SUAVE?</div><div class="kbd-nick">70% Suave — válido em todos os canais</div></div></div>
+
+      <div class="kbd-brand">Downy</div>
+      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">A loja possui PE de Downy com Brisa de Verão + Brisa Intenso + (Brisa Suave ou Verão Tropical)?</div><div class="kbd-nick">PE Brisas/Verão Tropical</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">Na gôndola de Downy, % do Bloco Colorido (Alfazema, Lírios, Verão Tropical e Frescor)? Target: 40%</div><div class="kbd-nick">40% Bloco Colorido</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">Na gôndola de Downy, % do Bloco Azul (Brisa de Verão, Brisa Intenso e Brisa Suave)? Target: 50%</div><div class="kbd-nick">50% Bloco Azul</div></div></div>
+
+      <div class="kbd-brand">Gillette</div>
+      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de lâminas masculinas Gillette, % de Sistemas? (25% C&C / 35% demais)</div><div class="kbd-nick">% Sistemas Gillette</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">A loja possui pelo menos 2 Pontos de Contato de Mach 3 ou Presto 3 tamanhos grandes (4un+) ou Packs — fora ponto natural e checkout?</div><div class="kbd-nick">2 Pontos de Contato Grandes</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">Na gôndola de lâminas masculinas, temos mínimo 2 ganchos de Carga Mach 3 c/8?</div><div class="kbd-nick">2 Ganchos Carga Mach3 c/8</div></div></div>
+
+      <div class="kbd-brand">Oral-B</div>
+      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de pastas Oral-B, % de cremes de branqueamento (3DW Brilliant Fresh, Extra Branco...)? Target: 60%</div><div class="kbd-nick">60% Branqueamento</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">A loja possui pelo menos 2 Pontos de Contato de Escovas Oral-B — fora ponto natural e checkout?</div><div class="kbd-nick">2 PE Escovas</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">A gôndola de Escovas Oral-B está executada de acordo com o layout de BIPE?</div><div class="kbd-nick">Gôndola com BIPE</div></div></div>
+
+      <div class="kbd-brand">Pampers</div>
+      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">A loja possui PE de Pampers com pelo menos 50% de fraldas XG, XXG ou XXXG?</div><div class="kbd-nick">PE XG/XXG/XXXG</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">Na gôndola de Pampers, % de Pants (Ajuste Total, Super Pants, PC Pants, Splashers)?</div><div class="kbd-nick">% Pants na Gôndola</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">VALE NIGHT: Gôndola de Pampers com Faixas Vale Night E materiais com ícone de mamadeira?</div><div class="kbd-nick">Vale Night Gôndola</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">4</span><div><div class="kbd-q">VALE NIGHT: PE de Pampers com comunicação Vale Night E ícone de mamadeira?</div><div class="kbd-nick">Vale Night PE</div></div></div>
+
+      <div class="kbd-brand">Pantene</div>
+      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">A loja executa mínimo 2 pontos de contato com Óleo (CKO conta como 1)?</div><div class="kbd-nick">2 Pontos de Contato Óleo</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">Os tratamentos de Pantene estão em Rio ou Cachoeira Dourada na gôndola?</div><div class="kbd-nick">Rio Dourado</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">Na gôndola de Pantene, % de Bond Repair (excl. Packs e Rio/Cachoeira)? Target: 20%</div><div class="kbd-nick">20% Bond Repair</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">4</span><div><div class="kbd-q">Na gôndola de Pantene, % de Bambu, Colágeno e Biotinamina B3 (excl. Packs)? Target: 40%</div><div class="kbd-nick">40% Top Versões</div></div></div>
+
+      <div class="kbd-brand">Secret</div>
+      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de desodorantes femininos, Secret em bloco de 15 frentes ou 3 bandejas?</div><div class="kbd-nick">15 Frentes ou 3 Bandejas</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">Na gôndola de desodorantes femininos, Secret com pelo menos 2 bandejas?</div><div class="kbd-nick">2 Bandejas de Secret</div></div></div>
+
+      <div class="kbd-brand">Vênus</div>
+      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de lâminas femininas, % de Sistemas de Vênus? Target: 20%</div><div class="kbd-nick">20% Sistemas Vênus</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">A loja possui pelo menos 2 Pontos de Contato de Vênus — fora ponto natural e checkout?</div><div class="kbd-nick">2 Pontos de Contato Vênus</div></div></div>
+      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">Na região do CKO está sendo executado o Aparelho de Vênus Pele Sensível?</div><div class="kbd-nick">Vênus Pele Sensível no CKO</div></div></div>
+    </div>
+
+    <div class="sect-gap"></div>
+<div class="av-box">
+      <div class="av-title">✅ Avaliação — Módulo 2 — Execução</div>
+      <div class="av-desc">Conclua a avaliação do Módulo 2 para liberar o Módulo de Aplicativos.</div>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform" target="_blank" class="btn-avaliacao" onclick="markModuleDone(2)">
+        <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 2
+      </a>
+    </div>
+    <div class="info green mb20">
+      <span class="info-icon">🏆</span>
+      <div class="info-body"><strong>Parabéns!</strong> Você concluiu todos os módulos. Acesse <strong>tools.spotpromo.com.br</strong> e complete os cursos em até 72h para garantir seu pagamento. Bom trabalho em campo! 💪</div>
+    </div>
+
+    <div class="nav-row mb8">
+      <button class="btn-prev" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[3], 'Execução')">← Execução</button>
+      <button class="btn-next" onclick="goScreen('home', document.querySelectorAll('.tab-btn')[0], 'Início')">🏠 Início</button>
+    </div>
+
+    <div class="footer">
+      <strong>SPOT Promo × P&G</strong> — Material de Treinamento Interno<br>
+      Dúvidas? Fale com seu Coordenador ou acesse <strong>tools.spotpromo.com.br</strong>
+      <div style="margin-top:14px;font-size:11px;opacity:0.4">Com foco, transformamos estratégia em execução.</div>
+    </div>
+  </div>
+</div><!-- /screen-mod4 -->
+
+<script>
+/* ─────────────────────────────────────────────
+   CONFIG — cole a URL do seu Web App aqui
+───────────────────────────────────────────── */
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyKfVS10VnKJow1ir3L7VeUfp5jzJcEyTCi6xOwxppMmibWtUdQBu0pHoF6n5ZwA0n2Hw/exec';
+
+/* ─────────────────────────────────────────────
+   ESTADO GLOBAL
+───────────────────────────────────────────── */
+let currentUserCPF = '';
+let userProgress = { mod1: false, mod2: false, mod3: false };
+
+/* ─────────────────────────────────────────────
+   SHEETS API
+───────────────────────────────────────────── */
+async function sheetsGet(cpf) {
+  try {
+    const res = await fetch(`${SHEETS_URL}?action=get&cpf=${cpf}`);
+    const data = await res.json();
+    return data || {};
+  } catch(e) { return {}; }
+}
+
+async function sheetsSet(cpf, field, value) {
+  try {
+    await fetch(`${SHEETS_URL}?action=set&cpf=${cpf}&field=${field}&value=${value}`);
+  } catch(e) {}
+}
+
+async function sheetsLogin(cpf) {
+  try {
+    await fetch(`${SHEETS_URL}?action=login&cpf=${cpf}`);
+  } catch(e) {}
+}
+
+/* ─────────────────────────────────────────────
+   CPF FORMAT + VALIDAÇÃO
+───────────────────────────────────────────── */
+function formatCPF(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (v.length > 11) v = v.slice(0, 11);
+  if (v.length > 9)      v = v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2})/, '$1.$2.$3-$4');
+  else if (v.length > 6) v = v.replace(/^(\d{3})(\d{3})(\d{0,3})/, '$1.$2.$3');
+  else if (v.length > 3) v = v.replace(/^(\d{3})(\d{0,3})/, '$1.$2');
+  input.value = v;
+}
+
+async function validateCPF() {
+  const input = document.getElementById('cpf-input');
+  const error = document.getElementById('login-error');
+  const btn   = document.getElementById('login-btn');
+  const raw = input.value.replace(/\D/g, '');
+
+  if (raw.length !== 11) { error.textContent = 'Digite um CPF com 11 dígitos.'; input.style.borderColor='#E84855'; return; }
+  if (/^(\d){10}$/.test(raw)) { error.textContent = 'CPF inválido.'; input.style.borderColor='#E84855'; return; }
+  let sum = 0, r;
+  for (let i = 1; i <= 9; i++) sum += parseInt(raw[i-1]) * (11 - i);
+  r = (sum * 10) % 11; if (r >= 10) r = 0;
+  if (r !== parseInt(raw[9])) { error.textContent = 'CPF inválido. Verifique e tente novamente.'; input.style.borderColor='#E84855'; return; }
+  sum = 0;
+  for (let i = 1; i <= 10; i++) sum += parseInt(raw[i-1]) * (12 - i);
+  r = (sum * 10) % 11; if (r >= 10) r = 0;
+  if (r !== parseInt(raw[10])) { error.textContent = 'CPF inválido. Verifique e tente novamente.'; input.style.borderColor='#E84855'; return; }
+
+  // Valid CPF — buscar progresso na planilha
+  error.textContent = '';
+  input.style.borderColor = '';
+  btn.textContent = 'Carregando...';
+  btn.disabled = true;
+
+  currentUserCPF = raw;
+
+  const [saved] = await Promise.all([
+    sheetsGet(raw),
+    sheetsLogin(raw)
+  ]);
+
+  userProgress.mod1 = saved.mod1 === 'true' || saved.mod1 === true;
+  userProgress.mod2 = saved.mod2 === 'true' || saved.mod2 === true;
+  userProgress.mod3 = saved.mod3 === 'true' || saved.mod3 === true;
+
+  btn.textContent = 'Entrar';
+  btn.disabled = false;
+  document.getElementById('login-screen').classList.add('hidden');
+  updateLockUI();
+}
+
+/* ─────────────────────────────────────────────
+   PROGRESSO / LOCK
+───────────────────────────────────────────── */
+async function markModuleDone(n) {
+  userProgress['mod' + n] = true;
+  updateLockUI();
+  await sheetsSet(currentUserCPF, 'mod' + n, 'true');
+}
+
+function updateLockUI() {
+  const mod1done = userProgress.mod1;
+  document.querySelectorAll('[data-lock="exec"]').forEach(c => c.classList.toggle('locked', !mod1done));
+}
+
+/* ─────────────────────────────────────────────
+   NAVEGAÇÃO
+───────────────────────────────────────────── */
+const SCREENS = ['home','mod1','mod2','mod3'];
+const LABELS  = { home:'Início', mod1:'Módulo 1 — Institucional', mod2:'Módulo 3 — Aplicativos', mod3:'Módulo 2 — Execução' };
+
+function goScreen(id, tabEl, label) {
+  if (!userProgress.mod1 && (id === 'mod2' || id === 'mod3')) {
+    document.getElementById('lock-mod2').classList.remove('hidden');
+    return;
+  }
+  SCREENS.forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (el) el.classList.remove('active');
+  });
+  const target = document.getElementById('screen-' + id);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  document.getElementById('topLabel').textContent = label || LABELS[id] || '';
+  const idx = SCREENS.indexOf(id);
+  const pct = SCREENS.length <= 1 ? 0 : (idx / (SCREENS.length - 1)) * 100;
+  document.getElementById('prog').style.width = pct + '%';
+  window.scrollTo(0, 0);
+}
+
+function goInner(screenId, innerId, subTabEl) {
+  if (!userProgress.mod1 && (screenId === 'mod2' || screenId === 'mod3')) {
+    document.getElementById('lock-mod2').classList.remove('hidden');
+    return;
+  }
+  const tabIndex = {home:0, mod1:1, mod2:2, mod3:3}[screenId] ?? 0;
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  goScreen(screenId, tabBtns[tabIndex], LABELS[screenId]);
+  const parentScreen = document.getElementById('screen-' + screenId);
+  if (!parentScreen) return;
+  parentScreen.querySelectorAll('.inner-screen').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('inner-' + screenId + '-' + innerId);
+  if (target) target.classList.add('active');
+  if (subTabEl) {
+    parentScreen.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+    subTabEl.classList.add('active');
+  } else {
+    parentScreen.querySelectorAll('.sub-tab').forEach(t => {
+      const fn = t.getAttribute('onclick') || '';
+      t.classList.toggle('active', fn.includes("'" + innerId + "'"));
+    });
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ─────────────────────────────────────────────
+   ACCORDION
+───────────────────────────────────────────── */
+function toggleAcc(header) {
+  const item = header.closest('.acc-item');
+  const isOpen = item.classList.contains('open');
+  item.classList.toggle('open', !isOpen);
+  const chevron = header.querySelector('.acc-chevron');
+  if (chevron) chevron.textContent = isOpen ? '+' : '−';
+}
+</script>
+</body>
