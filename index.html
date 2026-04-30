@@ -1032,7 +1032,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
     <span class="tab-icon">🏪</span>
     <span class="tab-label">Execução</span>
   </button>
-  <button class="tab-btn" onclick="goScreen('mod4',this,'KBDs')">
+  <button class="tab-btn" onclick="goScreen('mod2',this,'Módulo 3 — Aplicativos')">
     <span class="tab-icon">🔑</span>
     <span class="tab-label">KBDs</span>
   </button>
@@ -1117,22 +1117,22 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
   <!-- ── MÓDULO 3: APLICATIVOS ── -->
   <div style="padding:16px 20px 4px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#0099D8;opacity:0.9">Módulo 3 — Aplicativos</div></div>
   <div class="home-grid">
-    <div class="mod-card" style="--accent:#1BB85A" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="apps" data-lock="exec">
+    <div class="mod-card" style="--accent:#1BB85A" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="exec" data-lock="exec">
       <div class="mod-card-num">Mod 3</div>
       <div class="mod-card-title">Sólides</div>
       <div class="mod-card-arrow">→</div>
     </div>
-    <div class="mod-card" style="--accent:#C8102E" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="apps" data-lock="exec">
+    <div class="mod-card" style="--accent:#C8102E" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="exec" data-lock="exec">
       <div class="mod-card-num">Mod 3</div>
       <div class="mod-card-title">S3 SPOT</div>
       <div class="mod-card-arrow">→</div>
     </div>
-    <div class="mod-card" style="--accent:#0099D8" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="apps" data-lock="exec">
+    <div class="mod-card" style="--accent:#0099D8" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="exec" data-lock="exec">
       <div class="mod-card-num">Mod 3</div>
       <div class="mod-card-title">RetailX</div>
       <div class="mod-card-arrow">→</div>
     </div>
-    <div class="mod-card" style="--accent:#003087" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="apps" data-lock="exec">
+    <div class="mod-card" style="--accent:#003087" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="exec" data-lock="exec">
       <div class="mod-card-num">Mod 3</div>
       <div class="mod-card-title">Portal SPOT</div>
       <div class="mod-card-arrow">→</div>
@@ -2205,7 +2205,7 @@ const SCREENS = ['home','mod1','mod2','mod3'];
 const LABELS  = { home:'Início', mod1:'Módulo 1 — Institucional', mod2:'Módulo 3 — Aplicativos', mod3:'Módulo 2 — Execução' };
 
 function goScreen(id, tabEl, label) {
-  if (!userProgress.mod1 && (id === 'mod2' || id === 'mod3')) {
+  if (!userProgress.mod1 && (id === 'mod2' || id === 'mod3' || id === 'mod4')) {
     document.getElementById('lock-mod2').classList.remove('hidden');
     return;
   }
