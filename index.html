@@ -1101,7 +1101,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <div class="mod-card-title">Checkout</div>
       <div class="mod-card-arrow">→</div>
     </div>
-    <div class="mod-card" style="--accent:#1BB85A" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')" data-lock="exec" data-lock="exec">
+    <div class="mod-card" style="--accent:#1BB85A" onclick="goInner('mod3','kbd')" data-lock="exec">
       <div class="mod-card-num">Mod 2</div>
       <div class="mod-card-title">KBDs</div>
       <div class="mod-card-arrow">→</div>
@@ -1496,7 +1496,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 <div class="av-box">
       <div class="av-title">✅ Avaliação — Módulo 1 — Institucional</div>
       <div class="av-desc">Assista todos os vídeos do Módulo 1 e responda a avaliação para liberar os próximos conteúdos.</div>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfHtmhpJlTMkJ5Jc4jAyTeo1bXhBXXAHAy_m2ECuKjh2TEUFA/viewform" target="_blank" class="btn-avaliacao" onclick="markModuleDone(1)">
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfHtmhpJlTMkJ5Jc4jAyTeo1bXhBXXAHAy_m2ECuKjh2TEUFA/viewform?usp=header" target="_blank" class="btn-avaliacao" onclick="markModuleDone(1)">
         <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 1
       </a>
     </div>
@@ -1626,15 +1626,8 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 ══════════════════════════════════════════════ -->
 <div class="screen" id="screen-mod3">
 
-  <div class="sub-nav">
-    <button class="sub-tab active" onclick="goInner('mod3','loja',this)">Loja Perfeita</button>
-    <button class="sub-tab" onclick="goInner('mod3','sos',this)">SOS</button>
-    <button class="sub-tab" onclick="goInner('mod3','pe',this)">Ponto Extra</button>
-    <button class="sub-tab" onclick="goInner('mod3','cko',this)">Checkout</button>
-  </div>
-
   <!-- ── LOJA PERFEITA ── -->
-  <div class="inner-screen active" id="inner-mod3-loja">
+<div class="inner-screen active" id="inner-mod3-loja">
     <div class="sec-head mb20">
       <div class="sec-label">Módulo 2</div>
       <h2 class="sec-title"><span>Loja Perfeita</span></h2>
@@ -1660,7 +1653,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         <button class="block-btn sos" onclick="goInner('mod3','sos')">
           <div class="block-abbr">SOS</div>
           <div class="block-name">Share of Shelf Gôndola</div>
-          <div class="block-arrow">→</div>
+          <div class="block-arrow">→ Mod 4</div>
         </button>
         <button class="block-btn pe" onclick="goInner('mod3','pe')">
           <div class="block-abbr">PE</div>
@@ -1684,7 +1677,34 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         <div class="info-body">Toque em cada bloco para ver o módulo detalhado. A pontuação varia por contrato e canal — consulte sempre o MOP da sua loja.</div>
       </div>
 
+            <div class="nav-row">
+        <button class="btn-next" onclick="goInner('mod3','mop')">MOP →</button>
+      </div>
+      </div>
+  </div>
+
+  <!-- ── MOP ── -->
+  <div class="inner-screen" id="inner-mod3-mop">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title">Aprendendo sobre <span>MOP</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/0oS-v3Wi0a0" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/0oS-v3Wi0a0/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Aprendendo sobre MOP">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Aprendendo sobre MOP</div>
+        </div>
+      </div>
+    </a>
+      <div class="info" style="background:#FFF8E1;border-left:3px solid #F5A623;padding:14px;border-radius:8px;margin-bottom:16px;display:flex;gap:10px;">
+        <span class="info-icon" style="font-size:20px">📖</span>
+        <div class="info-body" style="font-size:13px;color:var(--mid);line-height:1.5"><strong>MOP</strong> = Manual Operacional de Planograma. Documento que define a execução ideal de cada produto na gôndola, segmentado por contrato e canal.</div>
+      </div>
       <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod3','loja')">← Loja Perfeita</button>
         <button class="btn-next" onclick="goInner('mod3','sos')">SOS →</button>
       </div>
       <div class="sect-gap"></div>
@@ -1692,7 +1712,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
   </div>
 
   <!-- ── SOS ── -->
-  <div class="inner-screen" id="inner-mod3-sos">
+<div class="inner-screen" id="inner-mod3-sos">
     <div class="sec-head mb20">
       <div class="sec-label">Módulo 2</div>
       <h2 class="sec-title">SOS — <span>Gôndola</span></h2>
@@ -1788,16 +1808,15 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         </div>
       </div>
 
-      <div class="nav-row">
-        <button class="btn-prev" onclick="goInner('mod3','loja')">← Loja Perfeita</button>
+            <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod3','mop')">← MOP</button>
         <button class="btn-next" onclick="goInner('mod3','pe')">Ponto Extra →</button>
       </div>
-      <div class="sect-gap"></div>
-    </div>
+      </div>
   </div>
 
   <!-- ── PONTO EXTRA ── -->
-  <div class="inner-screen" id="inner-mod3-pe">
+<div class="inner-screen" id="inner-mod3-pe">
     <div class="sec-head mb20">
       <div class="sec-label">Módulo 2</div>
       <h2 class="sec-title"><span>Ponto Extra</span></h2>
@@ -1812,6 +1831,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         </div>
       </div>
     </a>
+
       <div class="info" style="background:#F0EEFF;border-left:3px solid #7B68EE" class="mb20">
         <span class="info-icon">📌</span>
         <div class="info-body"><strong>Ponto Extra</strong> = execução incremental ao ponto natural. Qualquer espaço adicional onde nossos produtos são expostos para venda além da gôndola regular.</div>
@@ -1870,16 +1890,15 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         <div class="info-body">Use o relacionamento com o gerente para negociar pontos adicionais além do MOP. Cada PE a mais = mais visibilidade e vendas!</div>
       </div>
 
-      <div class="nav-row">
+            <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','sos')">← SOS</button>
         <button class="btn-next" onclick="goInner('mod3','cko')">Checkout →</button>
       </div>
-      <div class="sect-gap"></div>
-    </div>
+      </div>
   </div>
 
   <!-- ── CHECKOUT ── -->
-  <div class="inner-screen" id="inner-mod3-cko">
+<div class="inner-screen" id="inner-mod3-cko">
     <div class="sec-head mb20">
       <div class="sec-label">Módulo 2</div>
       <h2 class="sec-title"><span>Checkout</span> — CKO</h2>
@@ -1951,14 +1970,46 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         </div>
       </div>
 
-      <div class="nav-row">
+            <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','pe')">← Ponto Extra</button>
-        <button class="btn-next" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">Aplicativos →</button>
+        <button class="btn-next" onclick="goInner('mod3','kbd')">KBD →</button>
+      </div>
+      </div>
+  </div>
+
+  <!-- ── KBD ── -->
+  <div class="inner-screen" id="inner-mod3-kbd">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title"><span>KBDs</span> — Key Business Drivers</h2>
+    </div>
+    <div class="pad">
+      <div class="info" style="background:#EDFFF5;border-left:3px solid #1BB85A;padding:14px;border-radius:8px;margin-bottom:16px;display:flex;gap:10px;">
+        <span class="info-icon" style="font-size:20px">🔑</span>
+        <div class="info-body" style="font-size:13px;color:var(--mid);line-height:1.5"><strong>KBD</strong> = Key Business Driver. Indicadores estratégicos de execução registrados via RetailX durante a visita.</div>
+      </div>
+      <div class="info blue mb20">
+        <span class="info-icon">📲</span>
+        <div class="info-body">Registre os KBDs pelo app <strong>RetailX</strong> durante o check-in na loja. Consulte seu coordenador para confirmar quais KBDs se aplicam à sua rota.</div>
+      </div>
+      <div class="av-box">
+        <div class="av-title">✅ Avaliação — Módulo 2 — Execução</div>
+        <div class="av-desc">Conclua a avaliação do Módulo 2 para liberar o Módulo de Aplicativos.</div>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform?usp=header" target="_blank" class="btn-avaliacao" onclick="markModuleDone(2)">
+          <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 2
+        </a>
+      </div>
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod3','cko')">← Checkout</button>
+        <button class="btn-next" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Módulo 3 — Aplicativos')">Aplicativos →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
   </div>
+
 </div><!-- /screen-mod3 -->
+
+
 
 
 
