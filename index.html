@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Treinamento de Indução | SPOT × P&G</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -845,6 +845,15 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
   font-size: 14px; color: rgba(255,255,255,0.45);
   text-align: center; margin-bottom: 36px; line-height: 1.6;
 }
+.login-label {
+  width: 100%; max-width: 340px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px; font-weight: 700;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase; letter-spacing: 1.2px;
+  margin: -10px 0 7px;
+  text-align: left;
+}
 .login-field {
   width: 100%; max-width: 340px;
   background: rgba(255,255,255,0.06);
@@ -930,6 +939,15 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
   transition: transform 0.15s, opacity 0.15s;
 }
 .btn-avaliacao:active { transform: scale(0.97); opacity: 0.9; }
+.btn-confirm {
+  margin-top: 10px;
+  background: var(--dark);
+  box-shadow: none;
+}
+.btn-confirm.done {
+  background: #1BB85A;
+  pointer-events: none;
+}
 
 /* LOCK OVERLAY */
 .lock-overlay {
@@ -955,9 +973,17 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
   padding: 15px 32px; border-radius: 100px;
   border: none; cursor: pointer;
 }
-.mod-card.locked { opacity: 0.4; pointer-events: none; }
+.mod-card.locked, .tab-btn.locked { opacity: 0.45; }
+.mod-card.locked::after {
+  content:'🔒'; position:absolute; right:12px; bottom:10px;
+  font-size:15px; opacity:0.7;
+}
 
+/* BLOQUEIO REMOVIDO: todos os módulos ficam liberados */
 .lock-overlay { display: none !important; }
+.mod-card.locked, .tab-btn.locked { opacity: 1 !important; }
+.mod-card.locked::after { content: none !important; }
+
 </style>
 </head>
 <body>
@@ -973,6 +999,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
   </div>
   <div class="login-title">Treinamento de Indução</div>
   <div class="login-sub">Informe seu CPF para acessar<br>o material de treinamento.</div>
+  <label for="cpf-input" class="login-label">CPF</label>
   <input
     type="tel"
     id="cpf-input"
@@ -981,6 +1008,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
     maxlength="14"
     autocomplete="off"
     inputmode="numeric"
+    aria-label="CPF"
     oninput="formatCPF(this)"
     onkeydown="if(event.key==='Enter') validateCPF()"
   />
@@ -1001,7 +1029,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
   <div class="lock-icon">🔒</div>
   <div class="lock-title">Módulo bloqueado</div>
   <div class="lock-sub">Conclua a <strong style="color:white">Avaliação do Módulo 2</strong> para liberar Aplicativos.</div>
-  <button class="lock-btn" onclick="document.getElementById('lock-mod3').classList.add('hidden'); goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">Ir para Avaliação →</button>
+  <button class="lock-btn" onclick="document.getElementById('lock-mod3').classList.add('hidden'); goInner('mod3','kbd')">Ir para Avaliação do Módulo 2 →</button>
 </div>
 <div class="top-bar">
   <div class="top-logo">
@@ -1011,26 +1039,22 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 </div>
 
 <!-- BOTTOM TAB BAR -->
-<nav class="bot-bar">
+<nav class="bot-bar" aria-label="Navegação principal do treinamento">
   <button class="tab-btn active" onclick="goScreen('home',this,'Início')">
     <span class="tab-icon">🏠</span>
     <span class="tab-label">Início</span>
   </button>
-  <button class="tab-btn" onclick="goScreen('mod1',this,'Módulo 1')">
+  <button class="tab-btn" onclick="goScreen('mod1',this,'Módulo 1 — Institucional')">
     <span class="tab-icon">🏢</span>
     <span class="tab-label">Institucional</span>
   </button>
-  <button class="tab-btn" onclick="goScreen('mod2',this,'Módulo 2')">
-    <span class="tab-icon">📱</span>
-    <span class="tab-label">Aplicativos</span>
-  </button>
-  <button class="tab-btn" onclick="goScreen('mod3',this,'Loja Perfeita')">
+  <button class="tab-btn" onclick="goScreen('mod3',this,'Módulo 2 — Execução')">
     <span class="tab-icon">🏪</span>
     <span class="tab-label">Execução</span>
   </button>
   <button class="tab-btn" onclick="goScreen('mod2',this,'Módulo 3 — Aplicativos')">
-    <span class="tab-icon">🔑</span>
-    <span class="tab-label">KBDs</span>
+    <span class="tab-icon">📱</span>
+    <span class="tab-label">Aplicativos</span>
   </button>
 </nav>
 
@@ -1113,22 +1137,22 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
   <!-- ── MÓDULO 3: APLICATIVOS ── -->
   <div style="padding:16px 20px 4px"><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#0099D8;opacity:0.9">Módulo 3 — Aplicativos</div></div>
   <div class="home-grid">
-    <div class="mod-card" style="--accent:#1BB85A" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">
+    <div class="mod-card" style="--accent:#1BB85A" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[3], 'Módulo 3 — Aplicativos')">
       <div class="mod-card-num">Mod 3</div>
       <div class="mod-card-title">Sólides</div>
       <div class="mod-card-arrow">→</div>
     </div>
-    <div class="mod-card" style="--accent:#C8102E" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">
+    <div class="mod-card" style="--accent:#C8102E" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[3], 'Módulo 3 — Aplicativos')">
       <div class="mod-card-num">Mod 3</div>
       <div class="mod-card-title">S3 SPOT</div>
       <div class="mod-card-arrow">→</div>
     </div>
-    <div class="mod-card" style="--accent:#0099D8" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">
+    <div class="mod-card" style="--accent:#0099D8" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[3], 'Módulo 3 — Aplicativos')">
       <div class="mod-card-num">Mod 3</div>
       <div class="mod-card-title">RetailX</div>
       <div class="mod-card-arrow">→</div>
     </div>
-    <div class="mod-card" style="--accent:#003087" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">
+    <div class="mod-card" style="--accent:#003087" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[3], 'Módulo 3 — Aplicativos')">
       <div class="mod-card-num">Mod 3</div>
       <div class="mod-card-title">Portal SPOT</div>
       <div class="mod-card-arrow">→</div>
@@ -1498,13 +1522,16 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 <div class="av-box">
       <div class="av-title">✅ Avaliação — Módulo 1 — Institucional</div>
       <div class="av-desc">Assista todos os vídeos do Módulo 1 e responda a avaliação para liberar os próximos conteúdos.</div>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfHtmhpJlTMkJ5Jc4jAyTeo1bXhBXXAHAy_m2ECuKjh2TEUFA/viewform?usp=header" target="_blank" class="btn-avaliacao" onclick="markModuleDone(1)">
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfHtmhpJlTMkJ5Jc4jAyTeo1bXhBXXAHAy_m2ECuKjh2TEUFA/viewform?usp=header" target="_blank" rel="noopener" class="btn-avaliacao">
         <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 1
       </a>
+      <button type="button" class="btn-avaliacao btn-confirm" onclick="confirmModuleDone(1, this)">
+        ✅ Já respondi a avaliação do Módulo 1
+      </button>
     </div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod1','adm')">← ADM</button>
-        <button class="btn-next" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[3], 'Execução')">Execução →</button>
+        <button class="btn-next" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[2], 'Execução')">Execução →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1612,12 +1639,15 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 <div class="av-box">
       <div class="av-title">✅ Avaliação — Módulo 3 — Aplicativos</div>
       <div class="av-desc">Conclua a avaliação do Módulo 3 para finalizar o treinamento.</div>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdemdRojPPDKcoLxcaY1p6w7G88VoaJvHSKU54m-sgA25HuOg/viewform?usp=header" target="_blank" class="btn-avaliacao" onclick="markModuleDone(3)">
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdemdRojPPDKcoLxcaY1p6w7G88VoaJvHSKU54m-sgA25HuOg/viewform?usp=header" target="_blank" rel="noopener" class="btn-avaliacao">
         <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 3
       </a>
+      <button type="button" class="btn-avaliacao btn-confirm" onclick="confirmModuleDone(3, this)">
+        ✅ Já respondi a avaliação do Módulo 3
+      </button>
     </div>
     <div class="nav-row mb24">
-      <button class="btn-prev" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[3], 'Execução')">← Execução</button>
+      <button class="btn-prev" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[2], 'Execução')">← Execução</button>
       <button class="btn-next" onclick="goScreen('home', document.querySelectorAll('.tab-btn')[0], 'Início')">🏁 Concluir Treinamento</button>
     </div>
   </div>
@@ -1650,6 +1680,15 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         <div class="info-body">Programa que classifica a qualidade de execução da loja através do cumprimento de critérios de visibilidade. Para ser PERFEITA: <strong>acima de 90 pontos</strong> — versão 4.0.</div>
       </div>
 
+      <div class="info orange mb16">
+        <span class="info-icon">📖</span>
+        <div class="info-body"><strong>Comece pelo MOP.</strong> Ele dita as regras da loja e orienta como cada bloco deve ser executado no PDV.</div>
+      </div>
+
+      <div class="nav-row mb24" style="padding:0;">
+        <button class="btn-next" onclick="goInner('mod3','mop')">📖 Ver MOP primeiro →</button>
+      </div>
+
       <h3 class="sub mb12">Os 4 Blocos de Execução</h3>
       <div class="blocks-grid mb20">
         <button class="block-btn sos" onclick="goInner('mod3','sos')">
@@ -1667,7 +1706,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
           <div class="block-name">Checkout</div>
           <div class="block-arrow">→ Mod 6</div>
         </button>
-        <button class="block-btn kbd" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">
+        <button class="block-btn kbd" onclick="goInner('mod3','kbd')">
           <div class="block-abbr">KBD</div>
           <div class="block-name">Key Business Drivers</div>
           <div class="block-arrow">→ Mod 7</div>
@@ -1677,10 +1716,6 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <div class="info green mb20">
         <span class="info-icon">🏆</span>
         <div class="info-body">Toque em cada bloco para ver o módulo detalhado. A pontuação varia por contrato e canal — consulte sempre o MOP da sua loja.</div>
-      </div>
-
-            <div class="nav-row">
-        <button class="btn-next" onclick="goInner('mod3','mop')">MOP →</button>
       </div>
       </div>
   </div>
@@ -1997,13 +2032,16 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <div class="av-box">
         <div class="av-title">✅ Avaliação — Módulo 2 — Execução</div>
         <div class="av-desc">Conclua a avaliação do Módulo 2 para liberar o Módulo de Aplicativos.</div>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform?usp=header" target="_blank" class="btn-avaliacao" onclick="markModuleDone(2)">
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform?usp=header" target="_blank" rel="noopener" class="btn-avaliacao">
           <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 2
         </a>
+        <button type="button" class="btn-avaliacao btn-confirm" onclick="confirmModuleDone(2, this)">
+          ✅ Já respondi a avaliação do Módulo 2
+        </button>
       </div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','cko')">← Checkout</button>
-        <button class="btn-next" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Módulo 3 — Aplicativos')">Aplicativos →</button>
+        <button class="btn-next" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[3], 'Módulo 3 — Aplicativos')">Aplicativos →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -2075,7 +2113,7 @@ async function validateCPF() {
   const raw = input.value.replace(/\D/g, '');
 
   if (raw.length !== 11) { error.textContent = 'Digite um CPF com 11 dígitos.'; input.style.borderColor='#E84855'; return; }
-  if (/^(\d){10}$/.test(raw)) { error.textContent = 'CPF inválido.'; input.style.borderColor='#E84855'; return; }
+  if (/^(\d)\1{10}$/.test(raw)) { error.textContent = 'CPF inválido.'; input.style.borderColor='#E84855'; return; }
   let sum = 0, r;
   for (let i = 1; i <= 9; i++) sum += parseInt(raw[i-1]) * (11 - i);
   r = (sum * 10) % 11; if (r >= 10) r = 0;
@@ -2105,6 +2143,7 @@ async function validateCPF() {
   btn.textContent = 'Entrar';
   btn.disabled = false;
   document.getElementById('login-screen').classList.add('hidden');
+  updateLockUI();
   
 }
 
@@ -2113,23 +2152,82 @@ async function validateCPF() {
 ───────────────────────────────────────────── */
 async function markModuleDone(n) {
   userProgress['mod' + n] = true;
-  
-  await sheetsSet(currentUserCPF, 'mod' + n, 'true');
+  updateLockUI();
+
+  if (currentUserCPF) {
+    await sheetsSet(currentUserCPF, 'mod' + n, 'true');
+  }
+}
+
+async function confirmModuleDone(n, btn) {
+  const confirmed = window.confirm('Confirma que você já respondeu a avaliação deste módulo?');
+  if (!confirmed) return;
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Salvando conclusão...';
+  }
+
+  await markModuleDone(n);
+
+  if (btn) {
+    btn.classList.add('done');
+    btn.textContent = '✅ Avaliação registrada';
+  }
+
+  if (n === 1) goScreen('mod3', getTabForScreen('mod3'), LABELS.mod3);
+  if (n === 2) goScreen('mod2', getTabForScreen('mod2'), LABELS.mod2);
+  if (n === 3) {
+    document.getElementById('topLabel').textContent = 'Treinamento concluído';
+    alert('Treinamento concluído. Obrigado!');
+  }
 }
 
 function updateLockUI() {
-  const mod1done = userProgress.mod1;
-  document.querySelectorAll('[]').forEach(c => c.classList.toggle('locked', !mod1done));
+  // Bloqueio removido: todos os módulos ficam disponíveis para navegação.
+  document.querySelectorAll('.locked').forEach(el => el.classList.remove('locked'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.setAttribute('aria-disabled', 'false'));
 }
 
 /* ─────────────────────────────────────────────
    NAVEGAÇÃO
 ───────────────────────────────────────────── */
-const SCREENS = ['home','mod1','mod2','mod3'];
-const LABELS  = { home:'Início', mod1:'Módulo 1 — Institucional', mod2:'Módulo 3 — Aplicativos', mod3:'Módulo 2 — Execução' };
+const SCREENS = ['home','mod1','mod3','mod2'];
+const LABELS  = {
+  home:'Início',
+  mod1:'Módulo 1 — Institucional',
+  mod3:'Módulo 2 — Execução',
+  mod2:'Módulo 3 — Aplicativos'
+};
+const TAB_INDEX = { home:0, mod1:1, mod3:2, mod2:3 };
+
+function getTabForScreen(id) {
+  return document.querySelectorAll('.tab-btn')[TAB_INDEX[id] ?? 0] || null;
+}
+
+function hideLocks() {
+  document.querySelectorAll('.lock-overlay').forEach(el => el.classList.add('hidden'));
+}
+
+function lockIdForScreen(id) {
+  // Bloqueio removido: retorna vazio para liberar todos os módulos.
+  return '';
+}
+
+function showLock(lockId) {
+  hideLocks();
+  const lock = document.getElementById(lockId);
+  if (lock) lock.classList.remove('hidden');
+}
 
 function goScreen(id, tabEl, label) {
-  // Locks disabled - all modules accessible
+  const lockId = lockIdForScreen(id);
+  if (lockId) {
+    showLock(lockId);
+    return false;
+  }
+
+  hideLocks();
   SCREENS.forEach(s => {
     const el = document.getElementById('screen-' + s);
     if (el) el.classList.remove('active');
@@ -2137,24 +2235,22 @@ function goScreen(id, tabEl, label) {
   const target = document.getElementById('screen-' + id);
   if (target) target.classList.add('active');
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  if (tabEl) tabEl.classList.add('active');
+  const activeTab = tabEl || getTabForScreen(id);
+  if (activeTab) activeTab.classList.add('active');
   document.getElementById('topLabel').textContent = label || LABELS[id] || '';
   const idx = SCREENS.indexOf(id);
-  const pct = SCREENS.length <= 1 ? 0 : (idx / (SCREENS.length - 1)) * 100;
+  const pct = SCREENS.length <= 1 || idx < 0 ? 0 : (idx / (SCREENS.length - 1)) * 100;
   document.getElementById('prog').style.width = pct + '%';
   window.scrollTo(0, 0);
+  return true;
 }
 
 function goInner(screenId, innerId, subTabEl) {
-  if (!userProgress.mod1 && (screenId === 'mod2' || screenId === 'mod3')) {
-    document.getElementById('lock-mod2').classList.remove('hidden');
-    return;
-  }
-  const tabIndex = {home:0, mod1:1, mod2:2, mod3:3}[screenId] ?? 0;
-  const tabBtns = document.querySelectorAll('.tab-btn');
-  goScreen(screenId, tabBtns[tabIndex], LABELS[screenId]);
+  const opened = goScreen(screenId, getTabForScreen(screenId), LABELS[screenId]);
+  if (!opened) return false;
+
   const parentScreen = document.getElementById('screen-' + screenId);
-  if (!parentScreen) return;
+  if (!parentScreen) return false;
   parentScreen.querySelectorAll('.inner-screen').forEach(el => el.classList.remove('active'));
   const target = document.getElementById('inner-' + screenId + '-' + innerId);
   if (target) target.classList.add('active');
@@ -2168,7 +2264,11 @@ function goInner(screenId, innerId, subTabEl) {
     });
   }
   window.scrollTo(0, 0);
+  return true;
 }
+
+// Inicializa o estado visual dos bloqueios ao carregar a página.
+updateLockUI();
 
 /* ─────────────────────────────────────────────
    ACCORDION
