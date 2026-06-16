@@ -931,31 +931,6 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 }
 .btn-avaliacao:active { transform: scale(0.97); opacity: 0.9; }
 
-/* LOCK OVERLAY */
-.lock-overlay {
-  position: fixed; inset: 0;
-  background: rgba(30,30,30,0.97);
-  z-index: 8000;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  padding: 40px 32px; text-align: center;
-}
-.lock-overlay.hidden { display: none; }
-.lock-icon { font-size: 52px; margin-bottom: 16px; }
-.lock-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 22px; font-weight: 800; color: white;
-  margin-bottom: 10px; line-height: 1.2;
-}
-.lock-sub { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.6; margin-bottom: 28px; }
-.lock-btn {
-  background: var(--red); color: white;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 700; font-size: 15px;
-  padding: 15px 32px; border-radius: 100px;
-  border: none; cursor: pointer;
-}
-.mod-card.locked { opacity: 0.4; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -991,28 +966,6 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 </div>
 
 
-<!-- LOCK OVERLAYS -->
-<div id="lock-mod2" class="lock-overlay hidden">
-  <div class="lock-icon">🔒</div>
-  <div class="lock-title">Módulo bloqueado</div>
-  <div class="lock-sub">Conclua a <strong style="color:white">Avaliação do Módulo 1</strong> para liberar este conteúdo.</div>
-  <button class="lock-btn" onclick="document.getElementById('lock-mod2').classList.add('hidden'); goInner('mod1','diadia')">Ir para Avaliação →</button>
-</div>
-<div id="lock-mod3" class="lock-overlay hidden">
-  <div class="lock-icon">🔒</div>
-  <div class="lock-title">Módulo bloqueado</div>
-  <div class="lock-sub">Conclua a <strong style="color:white">Avaliação do Módulo 2</strong> para liberar Aplicativos.</div>
-  <button class="lock-btn" onclick="document.getElementById('lock-mod3').classList.add('hidden'); goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">Ir para Avaliação →</button>
-</div>
-<div class="top-bar">
-  <div class="top-logo">
-    <div class="top-logo-dot" style="background:#5A5A6A">S</div>
-    <div class="top-logo-dot" style="background:#C8102E;margin-left:-8px">P</div>
-    <div class="top-logo-dot" style="background:#5A5A6A;margin-left:-8px">O</div>
-    <div class="top-logo-dot" style="background:#5A5A6A;margin-left:-8px">T</div>
-  </div>
-  <div class="top-module-label" id="topLabel">Início</div>
-</div>
 
 <!-- BOTTOM TAB BAR -->
 <nav class="bot-bar">
@@ -1635,7 +1588,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
     </div>
     <div class="nav-row mb24">
       <button class="btn-prev" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[3], 'Execução')">← Execução</button>
-      <button class="btn-next" onclick="goScreen('home', document.querySelectorAll('.tab-btn')[0], 'Início')">🏁 Concluir Treinamento</button>
+      <button class="btn-next" onclick="markModuleDone(3); goScreen('home', document.querySelectorAll('.tab-btn')[0], 'Início')">🏁 Concluir Treinamento</button>
     </div>
   </div>
 </div>
@@ -1702,15 +1655,41 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         <span class="info-icon">🏆</span>
         <div class="info-body">Toque em cada bloco para ver o módulo detalhado. A pontuação varia por contrato e canal — consulte sempre o MOP da sua loja.</div>
       </div>
-
       <div class="nav-row">
+        <button class="btn-next" onclick="goInner('mod3','mop')">MOP →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <div class="inner-screen" id="inner-mod3-mop">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title">Aprendendo sobre <span>MOP</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/0oS-v3Wi0a0" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/0oS-v3Wi0a0/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Aprendendo sobre MOP">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Aprendendo sobre MOP</div>
+        </div>
+      </div>
+    </a>
+      <div class="info" style="background:#FFF8E1;border-left:3px solid #F5A623;padding:14px;border-radius:8px;margin-bottom:16px;display:flex;gap:10px;">
+        <span class="info-icon" style="font-size:20px">📖</span>
+        <div class="info-body" style="font-size:13px;color:var(--mid);line-height:1.5"><strong>MOP</strong> = Manual Operacional de Planograma. Define a execução ideal de cada produto na gôndola, segmentado por contrato e canal.</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod3','loja')">← Loja Perfeita</button>
         <button class="btn-next" onclick="goInner('mod3','sos')">SOS →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
   </div>
 
-  <!-- ── SOS ── -->
+    <!-- ── SOS ── -->
   <div class="inner-screen" id="inner-mod3-sos">
     <div class="sec-head mb20">
       <div class="sec-label">Módulo 2</div>
@@ -1806,9 +1785,9 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
           </div>
         </div>
       </div>
-
+      <div class="sect-gap"></div>
       <div class="nav-row">
-        <button class="btn-prev" onclick="goInner('mod3','loja')">← Loja Perfeita</button>
+        <button class="btn-prev" onclick="goInner('mod3','mop')">← MOP</button>
         <button class="btn-next" onclick="goInner('mod3','pe')">Ponto Extra →</button>
       </div>
       <div class="sect-gap"></div>
@@ -1822,12 +1801,12 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <h2 class="sec-title"><span>Ponto Extra</span></h2>
     </div>
     <div class="pad">
-<a href="https://youtu.be/0oS-v3Wi0a0" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+<a href="https://youtu.be/KpeAUBhmwc0" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
       <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
-        <img src="https://img.youtube.com/vi/0oS-v3Wi0a0/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Aprendendo sobre MOP">
+        <img src="https://img.youtube.com/vi/KpeAUBhmwc0/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Ponto Extra">
         <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
           <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
-          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Aprendendo sobre MOP</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Ponto Extra</div>
         </div>
       </div>
     </a>
@@ -1888,7 +1867,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         <span class="info-icon">💰</span>
         <div class="info-body">Use o relacionamento com o gerente para negociar pontos adicionais além do MOP. Cada PE a mais = mais visibilidade e vendas!</div>
       </div>
-
+      <div class="sect-gap"></div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','sos')">← SOS</button>
         <button class="btn-next" onclick="goInner('mod3','cko')">Checkout →</button>
@@ -1904,6 +1883,15 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <h2 class="sec-title"><span>Checkout</span> — CKO</h2>
     </div>
     <div class="pad">
+<a href="https://youtu.be/YZ8rqfmZKjQ" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/YZ8rqfmZKjQ/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Checkout (CKO)">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Checkout (CKO)</div>
+        </div>
+      </div>
+    </a>
       <div class="info red mb20">
         <span class="info-icon">🔥</span>
         <div class="info-body"><strong>O ponto mais quente da loja!</strong> Todos os clientes passam aqui. Presença no CKO gera venda por impulso no momento decisivo.</div>
@@ -1960,118 +1948,45 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
           </div>
         </div>
       </div>
-
+      <div class="sect-gap"></div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','pe')">← Ponto Extra</button>
-        <button class="btn-next" onclick="goScreen('mod2', document.querySelectorAll('.tab-btn')[2], 'Aplicativos')">Aplicativos →</button>
+        <button class="btn-next" onclick="goInner('mod3','kbd')">KBD →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
   </div>
+  <div class="inner-screen" id="inner-mod3-kbd">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title"><span>KBDs</span> — Key Business Drivers</h2>
+    </div>
+    <div class="pad">
+      <div class="info" style="background:#EDFFF5;border-left:3px solid #1BB85A;padding:14px;border-radius:8px;margin-bottom:16px;display:flex;gap:10px;">
+        <span class="info-icon" style="font-size:20px">🔑</span>
+        <div class="info-body" style="font-size:13px;color:var(--mid);line-height:1.5"><strong>KBD</strong> = Key Business Driver. Indicadores estratégicos de execução registrados via RetailX durante a visita.</div>
+      </div>
+      <div class="info blue mb20">
+        <span class="info-icon">📲</span>
+        <div class="info-body">Registre os KBDs pelo app <strong>RetailX</strong> durante o check-in na loja. Consulte seu coordenador para confirmar quais KBDs se aplicam à sua rota.</div>
+      </div>
+      <div class="av-box">
+        <div class="av-title">✅ Avaliação — Módulo 2 — Execução</div>
+        <div class="av-desc">Conclua a avaliação do Módulo 2 para liberar o Módulo de Aplicativos.</div>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform?usp=header" target="_blank" rel="noopener" class="btn-avaliacao" onclick="markModuleDone(2)">
+          <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 2
+        </a>
+      </div>
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goInner('mod3','cko')">← Checkout</button>
+        <button class="btn-next" onclick="markModuleDone(2); goScreen('mod2', document.querySelectorAll('.tab-btn')[3], 'Módulo 3 — Aplicativos')">Aplicativos →</button>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
 </div><!-- /screen-mod3 -->
 
-<!-- ══════════════════════════════════════════════
-     SCREEN: MOD 4 — KBDs
-══════════════════════════════════════════════ -->
-<div class="screen" id="screen-mod4">
-  <div class="sec-head mb20">
-    <div class="sec-label">Módulo 7</div>
-    <h2 class="sec-title">KBDs — <span>Key Business Drivers</span></h2>
-  </div>
-  <div class="pad">
-    <div class="info green mb20">
-      <span class="info-icon">📊</span>
-      <div class="info-body"><strong>KBDs</strong> são direcionais de execução por categoria que trazem melhor visibilidade ao consumidor e aumento nas vendas. Respondidos via Retail-X.</div>
-    </div>
-
-    <div class="acc mb20">
-      <div class="acc-item">
-        <div class="acc-head" onclick="toggleAcc(this)">
-          🔹 Regras Gerais
-          <span class="acc-chevron">+</span>
-        </div>
-        <div class="acc-body">
-          <div class="acc-content">
-            <ul class="check-list">
-              <li><strong>Loja com TODOS os produtos:</strong> KBD OK se executar tudo</li>
-              <li><strong>Loja com ALGUNS produtos:</strong> KBD OK com os disponíveis</li>
-              <li><strong>Loja com NENHUM:</strong> KBD não executado / não válido</li>
-              <li><strong>"E":</strong> todos disponíveis devem ser executados</li>
-              <li><strong>"OU":</strong> basta um produto executado</li>
-              <li><strong>Produto ausente:</strong> digitar "1" no Retail-X + selecionar o motivo</li>
-              <li>Medição = mesma regra do SOS (cm ou ganchos)</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="kbd-brand">Always</div>
-      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de Always temos pelo menos 70% do espaço com versões SUAVE?</div><div class="kbd-nick">70% Suave — válido em todos os canais</div></div></div>
-
-      <div class="kbd-brand">Downy</div>
-      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">A loja possui PE de Downy com Brisa de Verão + Brisa Intenso + (Brisa Suave ou Verão Tropical)?</div><div class="kbd-nick">PE Brisas/Verão Tropical</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">Na gôndola de Downy, % do Bloco Colorido (Alfazema, Lírios, Verão Tropical e Frescor)? Target: 40%</div><div class="kbd-nick">40% Bloco Colorido</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">Na gôndola de Downy, % do Bloco Azul (Brisa de Verão, Brisa Intenso e Brisa Suave)? Target: 50%</div><div class="kbd-nick">50% Bloco Azul</div></div></div>
-
-      <div class="kbd-brand">Gillette</div>
-      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de lâminas masculinas Gillette, % de Sistemas? (25% C&C / 35% demais)</div><div class="kbd-nick">% Sistemas Gillette</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">A loja possui pelo menos 2 Pontos de Contato de Mach 3 ou Presto 3 tamanhos grandes (4un+) ou Packs — fora ponto natural e checkout?</div><div class="kbd-nick">2 Pontos de Contato Grandes</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">Na gôndola de lâminas masculinas, temos mínimo 2 ganchos de Carga Mach 3 c/8?</div><div class="kbd-nick">2 Ganchos Carga Mach3 c/8</div></div></div>
-
-      <div class="kbd-brand">Oral-B</div>
-      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de pastas Oral-B, % de cremes de branqueamento (3DW Brilliant Fresh, Extra Branco...)? Target: 60%</div><div class="kbd-nick">60% Branqueamento</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">A loja possui pelo menos 2 Pontos de Contato de Escovas Oral-B — fora ponto natural e checkout?</div><div class="kbd-nick">2 PE Escovas</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">A gôndola de Escovas Oral-B está executada de acordo com o layout de BIPE?</div><div class="kbd-nick">Gôndola com BIPE</div></div></div>
-
-      <div class="kbd-brand">Pampers</div>
-      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">A loja possui PE de Pampers com pelo menos 50% de fraldas XG, XXG ou XXXG?</div><div class="kbd-nick">PE XG/XXG/XXXG</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">Na gôndola de Pampers, % de Pants (Ajuste Total, Super Pants, PC Pants, Splashers)?</div><div class="kbd-nick">% Pants na Gôndola</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">VALE NIGHT: Gôndola de Pampers com Faixas Vale Night E materiais com ícone de mamadeira?</div><div class="kbd-nick">Vale Night Gôndola</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">4</span><div><div class="kbd-q">VALE NIGHT: PE de Pampers com comunicação Vale Night E ícone de mamadeira?</div><div class="kbd-nick">Vale Night PE</div></div></div>
-
-      <div class="kbd-brand">Pantene</div>
-      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">A loja executa mínimo 2 pontos de contato com Óleo (CKO conta como 1)?</div><div class="kbd-nick">2 Pontos de Contato Óleo</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">Os tratamentos de Pantene estão em Rio ou Cachoeira Dourada na gôndola?</div><div class="kbd-nick">Rio Dourado</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">Na gôndola de Pantene, % de Bond Repair (excl. Packs e Rio/Cachoeira)? Target: 20%</div><div class="kbd-nick">20% Bond Repair</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">4</span><div><div class="kbd-q">Na gôndola de Pantene, % de Bambu, Colágeno e Biotinamina B3 (excl. Packs)? Target: 40%</div><div class="kbd-nick">40% Top Versões</div></div></div>
-
-      <div class="kbd-brand">Secret</div>
-      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de desodorantes femininos, Secret em bloco de 15 frentes ou 3 bandejas?</div><div class="kbd-nick">15 Frentes ou 3 Bandejas</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">Na gôndola de desodorantes femininos, Secret com pelo menos 2 bandejas?</div><div class="kbd-nick">2 Bandejas de Secret</div></div></div>
-
-      <div class="kbd-brand">Vênus</div>
-      <div class="kbd-row"><span class="kbd-num">1</span><div><div class="kbd-q">Na gôndola de lâminas femininas, % de Sistemas de Vênus? Target: 20%</div><div class="kbd-nick">20% Sistemas Vênus</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">2</span><div><div class="kbd-q">A loja possui pelo menos 2 Pontos de Contato de Vênus — fora ponto natural e checkout?</div><div class="kbd-nick">2 Pontos de Contato Vênus</div></div></div>
-      <div class="kbd-row"><span class="kbd-num">3</span><div><div class="kbd-q">Na região do CKO está sendo executado o Aparelho de Vênus Pele Sensível?</div><div class="kbd-nick">Vênus Pele Sensível no CKO</div></div></div>
-    </div>
-
-    <div class="sect-gap"></div>
-<div class="av-box">
-      <div class="av-title">✅ Avaliação — Módulo 2 — Execução</div>
-      <div class="av-desc">Conclua a avaliação do Módulo 2 para liberar o Módulo de Aplicativos.</div>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform" target="_blank" class="btn-avaliacao" onclick="markModuleDone(2)">
-        <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 2
-      </a>
-    </div>
-    <div class="info green mb20">
-      <span class="info-icon">🏆</span>
-      <div class="info-body"><strong>Parabéns!</strong> Você concluiu todos os módulos. Acesse <strong>tools.spotpromo.com.br</strong> e complete os cursos em até 72h para garantir seu pagamento. Bom trabalho em campo! 💪</div>
-    </div>
-
-    <div class="nav-row mb8">
-      <button class="btn-prev" onclick="goScreen('mod3', document.querySelectorAll('.tab-btn')[3], 'Execução')">← Execução</button>
-      <button class="btn-next" onclick="goScreen('home', document.querySelectorAll('.tab-btn')[0], 'Início')">🏠 Início</button>
-    </div>
-
-    <div class="footer">
-      <strong>SPOT Promo × P&G</strong> — Material de Treinamento Interno<br>
-      Dúvidas? Fale com seu Coordenador ou acesse <strong>tools.spotpromo.com.br</strong>
-      <div style="margin-top:14px;font-size:11px;opacity:0.4">Com foco, transformamos estratégia em execução.</div>
-    </div>
-  </div>
-</div><!-- /screen-mod4 -->
 
 <script>
 /* ─────────────────────────────────────────────
@@ -2187,10 +2102,6 @@ const SCREENS = ['home','mod1','mod2','mod3'];
 const LABELS  = { home:'Início', mod1:'Módulo 1 — Institucional', mod2:'Módulo 3 — Aplicativos', mod3:'Módulo 2 — Execução' };
 
 function goScreen(id, tabEl, label) {
-  if (!userProgress.mod1 && (id === 'mod2' || id === 'mod3')) {
-    document.getElementById('lock-mod2').classList.remove('hidden');
-    return;
-  }
   SCREENS.forEach(s => {
     const el = document.getElementById('screen-' + s);
     if (el) el.classList.remove('active');
@@ -2207,10 +2118,446 @@ function goScreen(id, tabEl, label) {
 }
 
 function goInner(screenId, innerId, subTabEl) {
-  if (!userProgress.mod1 && (screenId === 'mod2' || screenId === 'mod3')) {
-    document.getElementById('lock-mod2').classList.remove('hidden');
-    return;
+  const tabIndex = {home:0, mod1:1, mod2:2, mod3:3}[screenId] ?? 0;
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  goScreen(screenId, tabBtns[tabIndex], LABELS[screenId]);
+  const parentScreen = document.getElementById('screen-' + screenId);
+  if (!parentScreen) return;
+  parentScreen.querySelectorAll('.inner-screen').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('inner-' + screenId + '-' + innerId);
+  if (target) target.classList.add('active');
+  if (subTabEl) {
+    parentScreen.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+    subTabEl.classList.add('active');
+  } else {
+    parentScreen.querySelectorAll('.sub-tab').forEach(t => {
+      const fn = t.getAttribute('onclick') || '';
+      t.classList.toggle('active', fn.includes("'" + innerId + "'"));
+    });
   }
+  window.scrollTo(0, 0);
+}
+
+/* ─────────────────────────────────────────────
+   ACCORDION
+───────────────────────────────────────────── */
+function toggleAcc(header) {
+  const item = header.closest('.acc-item');
+  const isOpen = item.classList.contains('open');
+  item.classList.toggle('open', !isOpen);
+  const chevron = header.querySelector('.acc-chevron');
+  if (chevron) chevron.textContent = isOpen ? '+' : '−';
+}
+</script>
+</bodyid="inner-mod3-sos">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title">SOS — <span>Gôndola</span></h2>
+    </div>
+    <div class="pad">
+
+<a href="https://youtu.be/WdpWqlEpYlU" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/WdpWqlEpYlU/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — SOS Gôndola">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — SOS Gôndola</div>
+        </div>
+      </div>
+    </a>
+
+      <div class="info orange mb20">
+        <span class="info-icon">📐</span>
+        <div class="info-body"><strong>Share of Shelf</strong> = participação de gôndola da nossa marca vs total categoria. Medido em <strong>centímetros</strong> (ganchos para Gillette, Vênus e Escovas). Frequência: <strong>mensal</strong>.</div>
+      </div>
+
+      <h3 class="sub mb12">Cálculo — Exemplo Downy</h3>
+      <div class="formula mb20">
+        Medida Downy: 600cm<br>
+        Medida Categoria: 3.000cm<br>
+        <br>
+        600 ÷ 3.000 = <span class="result">20% SOS</span>
+      </div>
+
+      <div class="acc mb20">
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Como medir — Regras Gerais
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content">
+              <ul class="check-list">
+                <li>1° Medida TOTAL da CATEGORIA → 2° Medida TOTAL da MARCA</li>
+                <li>Use sempre a TRENA — medir em centímetros</li>
+                <li>Gillette, Vênus e Escovas: contar GANCHOS, não centímetros</li>
+                <li>Prateleiras acima de 2m de altura NÃO contam para SOS</li>
+                <li>Packs: cada frente = 1 gancho (categorias de ganchos)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Ponto Natural — Regras
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content">
+              <p><strong>Ponto Natural</strong> = local FIXO onde estão nossos produtos E os da concorrência.</p>
+              <br>
+              <p><strong>Sem ponto natural:</strong> zere a medida (colocar "0") + foto do corredor + justificar no Retail-X.</p>
+              <br>
+              <p><strong>Sem gôndola regular:</strong> Se a exposição for apenas em PE permanente (ponta, ilha), esse passa a ser o Ponto Natural.</p>
+              <br>
+              <p><strong>Dupla exposição:</strong> P&G + concorrentes → some os dois SOS. Apenas P&G → considera como Ponto Extra.</p>
+              <br>
+              <p><strong>C&C — Pallets:</strong> contam apenas se estiverem precificados.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Metodologia por Categoria
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content" style="padding-left:0;padding-right:0;padding-bottom:0">
+              <div class="tbl-wrap">
+                <table>
+                  <tr><th>Categoria</th><th>Medir em</th><th>NÃO medir</th></tr>
+                  <tr><td><strong>Gillette</strong></td><td>Ganchos — Sistemas e Descartáveis</td><td>Ceras, depilatório elétrico</td></tr>
+                  <tr><td><strong>Vênus</strong></td><td>Ganchos — Sistemas e Descartáveis</td><td>Ceras, depilatório elétrico</td></tr>
+                  <tr><td><strong>Old Spice / Gillette Deo</strong></td><td>cm — Desodorantes Masculinos</td><td>Desodorantes Femininos, colônias</td></tr>
+                  <tr><td><strong>Secret</strong></td><td>cm — Desodorantes Femininos</td><td>Desodorantes Masculinos</td></tr>
+                  <tr><td><strong>Oral-B Creme</strong></td><td>cm — Cremes dentais (incl. infantis)</td><td>Fio dental, enxaguatório</td></tr>
+                  <tr><td><strong>Oral-B Escovas</strong></td><td>Ganchos — Escovas manuais</td><td>Limpador de língua, porta-escova</td></tr>
+                  <tr><td><strong>Pantene / H&S / Aussie</strong></td><td>cm — Shampoo + CD + Tratamento</td><td>Shampoos infantis e medicinais</td></tr>
+                  <tr><td><strong>Always</strong></td><td>cm — Absorventes externos</td><td>Protetores diários, internos</td></tr>
+                  <tr><td><strong>Pampers</strong></td><td>cm — Fraldas infantis</td><td>Fraldas geriátricas</td></tr>
+                  <tr><td><strong>Downy</strong></td><td>cm — Amaciantes concentrados</td><td>Sabão, tira-manchas, Comfort Boom</td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── PONTO EXTRA ── -->
+  <div class="inner-screen" id="inner-mod3-pe">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title"><span>Ponto Extra</span></h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/KpeAUBhmwc0" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/KpeAUBhmwc0/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Ponto Extra">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Ponto Extra</div>
+        </div>
+      </div>
+    </a>
+      <div class="info" style="background:#F0EEFF;border-left:3px solid #7B68EE" class="mb20">
+        <span class="info-icon">📌</span>
+        <div class="info-body"><strong>Ponto Extra</strong> = execução incremental ao ponto natural. Qualquer espaço adicional onde nossos produtos são expostos para venda além da gôndola regular.</div>
+      </div>
+      <div class="sect-gap"></div>
+
+      <h3 class="sub mb12">Tipos de Pontos Extras</h3>
+      <div class="pe-grid mb20">
+        <div class="pe-card"><div class="pe-name">🏝️ Ilha</div><div class="pe-tag">Grande · Alimentar/Farma · HB</div></div>
+        <div class="pe-card"><div class="pe-name">📐 Ponta de Gôndola</div><div class="pe-tag">Grande · Alimentar/Farma · HB</div></div>
+        <div class="pe-card"><div class="pe-name">🗂️ Display de Chão</div><div class="pe-tag">Médio · Alim/Farma · HB + PHC</div></div>
+        <div class="pe-card"><div class="pe-name">🧾 Display Balcão</div><div class="pe-tag">Médio · Só Farma · HB + PHC</div></div>
+        <div class="pe-card"><div class="pe-name">🪝 Clipstrip</div><div class="pe-tag">Pequeno · Alim/Farma · HB + PHC</div></div>
+        <div class="pe-card"><div class="pe-name">🛒 Ponta de Checkout</div><div class="pe-tag">Só Alimentar · HB</div></div>
+        <div class="pe-card"><div class="pe-name">🏠 Casinha CKO PHC</div><div class="pe-tag">Só Farma · PHC</div></div>
+        <div class="pe-card"><div class="pe-name">📚 Prateleira</div><div class="pe-tag">Só Farma · PHC</div></div>
+      </div>
+
+      <div class="acc mb20">
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 O que NÃO é válido como PE
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content">
+              <ul class="x-list">
+                <li><strong>Carrinho</strong> — pode ser retirado a qualquer momento; sem permanência fixa.</li>
+                <li><strong>Móveis da loja para outros fins</strong> — panfletos ou exposição que não seja de produtos para venda.</li>
+              </ul>
+              <p style="margin-top:12px;font-size:13px">O ponto extra deve ter <strong>permanência fixa</strong> na loja para ser considerado válido.</p>
+            </div>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Ponta de Gôndola — Regras
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content">
+              <ul class="check-list">
+                <li>Fica nas extremidades das gôndolas</li>
+                <li>O consumidor NÃO consegue passar por trás do móvel</li>
+                <li>Pode ser de uma ou várias marcas/categorias</li>
+                <li>Pode usar móvel da loja OU móvel personalizado P&G</li>
+                <li>Leitura de TODAS as faces — pontas do cliente também</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info green mb20">
+        <span class="info-icon">💰</span>
+        <div class="info-body">Use o relacionamento com o gerente para negociar pontos adicionais além do MOP. Cada PE a mais = mais visibilidade e vendas!</div>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+  <!-- ── CHECKOUT ── -->
+  <div class="inner-screen" id="inner-mod3-cko">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title"><span>Checkout</span> — CKO</h2>
+    </div>
+    <div class="pad">
+<a href="https://youtu.be/YZ8rqfmZKjQ" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
+      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+        <img src="https://img.youtube.com/vi/YZ8rqfmZKjQ/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Checkout (CKO)">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Checkout (CKO)</div>
+        </div>
+      </div>
+    </a>
+      <div class="info red mb20">
+        <span class="info-icon">🔥</span>
+        <div class="info-body"><strong>O ponto mais quente da loja!</strong> Todos os clientes passam aqui. Presença no CKO gera venda por impulso no momento decisivo.</div>
+      </div>
+
+      <h3 class="sub mb12">MVP — Produtos Válidos no CKO</h3>
+      <div class="card mb20">
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#1565C0">M</div>
+          <div class="mvp-info"><div class="mvp-brand">Mach 3</div><div class="mvp-product">Aparelhos (todos os itens) + Cargas Mach 3 (todos os itens)</div></div>
+        </div>
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#6A1B9A">V</div>
+          <div class="mvp-info"><div class="mvp-brand">Vênus</div><div class="mvp-product">Sistemas e Descartáveis (todos os itens)</div></div>
+        </div>
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#E65100">P</div>
+          <div class="mvp-info"><div class="mvp-brand">Presto 3</div><div class="mvp-product">Apenas Presto 3 <strong>Masculino</strong> — feminino NÃO vale no CKO</div></div>
+        </div>
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#00838F">O</div>
+          <div class="mvp-info"><div class="mvp-brand">Oral-B Escovas</div><div class="mvp-product">Manuais e Elétricas. Rec.: Indicator e Black. Apenas LASA e C&C.</div></div>
+        </div>
+        <div class="mvp-row">
+          <div class="mvp-letter" style="background:#2E7D32">P</div>
+          <div class="mvp-info"><div class="mvp-brand">Pantene</div><div class="mvp-product">Ampolas (pack e unitária) + Óleo Milagroso. C&C: também Máscara Bond Repair.</div></div>
+        </div>
+      </div>
+
+      <div class="info orange mb20">
+        <span class="info-icon">📦</span>
+        <div class="info-body"><strong>Cartonados:</strong> Podem ser executados no CKO, válidos para penetração. Use como segunda alternativa quando não for possível o produto unitário.</div>
+      </div>
+
+      <div class="acc mb20">
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            🔹 Tipos de Objetivo de CKO
+            <span class="acc-chevron">+</span>
+          </div>
+          <div class="acc-body">
+            <div class="acc-content" style="padding-left:0;padding-right:0;padding-bottom:0">
+              <div class="tbl-wrap">
+                <table>
+                  <tr><th>Contrato</th><th>Objetivo LP</th></tr>
+                  <tr><td>JBP/LEGO — Farma (até 3 CKOs)</td><td>Penetração % ou Papafila ou Paredão (1 CKO)</td></tr>
+                  <tr><td>JBP/LEGO — Farma (acima de 3)</td><td>Penetração % ou Papafila ou Paredão (2 CKOs)</td></tr>
+                  <tr><td>JBP/LEGO — Alimentar</td><td>Penetração variável por rede</td></tr>
+                  <tr><td>Store Platform</td><td>Penetração 40% / 60% / 75%</td></tr>
+                  <tr><td>Store Platform</td><td>Papafila / Paredão</td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+  <div class="inner-screen" id="inner-mod3-kbd">
+    <div class="sec-head mb20">
+      <div class="sec-label">Módulo 2</div>
+      <h2 class="sec-title"><span>KBDs</span> — Key Business Drivers</h2>
+    </div>
+    <div class="pad">
+      <div class="info" style="background:#EDFFF5;border-left:3px solid #1BB85A;padding:14px;border-radius:8px;margin-bottom:16px;display:flex;gap:10px;">
+        <span class="info-icon" style="font-size:20px">🔑</span>
+        <div class="info-body" style="font-size:13px;color:var(--mid);line-height:1.5"><strong>KBD</strong> = Key Business Driver. Indicadores estratégicos de execução registrados via RetailX durante a visita.</div>
+      </div>
+      <div class="info blue mb20">
+        <span class="info-icon">📲</span>
+        <div class="info-body">Registre os KBDs pelo app <strong>RetailX</strong> durante o check-in na loja. Consulte seu coordenador para confirmar quais KBDs se aplicam à sua rota.</div>
+      </div>
+      <div class="av-box">
+        <div class="av-title">✅ Avaliação — Módulo 2 — Execução</div>
+        <div class="av-desc">Conclua a avaliação do Módulo 2 para liberar o Módulo de Aplicativos.</div>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform?usp=header" target="_blank" rel="noopener" class="btn-avaliacao" onclick="markModuleDone(2)">
+          <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 2
+        </a>
+      </div>
+      <div class="sect-gap"></div>
+    </div>
+  </div>
+
+</div><!-- /screen-mod3 -->
+
+
+<script>
+/* ─────────────────────────────────────────────
+   CONFIG — cole a URL do seu Web App aqui
+───────────────────────────────────────────── */
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyKfVS10VnKJow1ir3L7VeUfp5jzJcEyTCi6xOwxppMmibWtUdQBu0pHoF6n5ZwA0n2Hw/exec';
+
+/* ─────────────────────────────────────────────
+   ESTADO GLOBAL
+───────────────────────────────────────────── */
+let currentUserCPF = '';
+let userProgress = { mod1: false, mod2: false, mod3: false };
+
+/* ─────────────────────────────────────────────
+   SHEETS API
+───────────────────────────────────────────── */
+async function sheetsGet(cpf) {
+  try {
+    const url = `${SHEETS_URL}?action=get&cpf=${cpf}&t=${Date.now()}`;
+    const res = await fetch(url, { redirect: 'follow' });
+    const data = await res.json();
+    return data || {};
+  } catch(e) {
+    console.warn('sheetsGet error:', e);
+    return {};
+  }
+}
+
+async function sheetsSet(cpf, field, value) {
+  try {
+    const url = `${SHEETS_URL}?action=set&cpf=${cpf}&field=${field}&value=${value}&t=${Date.now()}`;
+    await fetch(url, { redirect: 'follow' });
+  } catch(e) { console.warn('sheetsSet error:', e); }
+}
+
+async function sheetsLogin(cpf) {
+  try {
+    const url = `${SHEETS_URL}?action=login&cpf=${cpf}&t=${Date.now()}`;
+    await fetch(url, { redirect: 'follow' });
+  } catch(e) { console.warn('sheetsLogin error:', e); }
+}
+
+/* ─────────────────────────────────────────────
+   CPF FORMAT + VALIDAÇÃO
+───────────────────────────────────────────── */
+function formatCPF(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (v.length > 11) v = v.slice(0, 11);
+  if (v.length > 9)      v = v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2})/, '$1.$2.$3-$4');
+  else if (v.length > 6) v = v.replace(/^(\d{3})(\d{3})(\d{0,3})/, '$1.$2.$3');
+  else if (v.length > 3) v = v.replace(/^(\d{3})(\d{0,3})/, '$1.$2');
+  input.value = v;
+}
+
+async function validateCPF() {
+  const input = document.getElementById('cpf-input');
+  const error = document.getElementById('login-error');
+  const btn   = document.getElementById('login-btn');
+  const raw = input.value.replace(/\D/g, '');
+
+  if (raw.length !== 11) { error.textContent = 'Digite um CPF com 11 dígitos.'; input.style.borderColor='#E84855'; return; }
+  if (/^(\d){10}$/.test(raw)) { error.textContent = 'CPF inválido.'; input.style.borderColor='#E84855'; return; }
+  let sum = 0, r;
+  for (let i = 1; i <= 9; i++) sum += parseInt(raw[i-1]) * (11 - i);
+  r = (sum * 10) % 11; if (r >= 10) r = 0;
+  if (r !== parseInt(raw[9])) { error.textContent = 'CPF inválido. Verifique e tente novamente.'; input.style.borderColor='#E84855'; return; }
+  sum = 0;
+  for (let i = 1; i <= 10; i++) sum += parseInt(raw[i-1]) * (12 - i);
+  r = (sum * 10) % 11; if (r >= 10) r = 0;
+  if (r !== parseInt(raw[10])) { error.textContent = 'CPF inválido. Verifique e tente novamente.'; input.style.borderColor='#E84855'; return; }
+
+  // Valid CPF — buscar progresso na planilha
+  error.textContent = '';
+  input.style.borderColor = '';
+  btn.textContent = 'Carregando...';
+  btn.disabled = true;
+
+  currentUserCPF = raw;
+
+  const [saved] = await Promise.all([
+    sheetsGet(raw),
+    sheetsLogin(raw)
+  ]);
+
+  userProgress.mod1 = saved.mod1 === 'true' || saved.mod1 === true;
+  userProgress.mod2 = saved.mod2 === 'true' || saved.mod2 === true;
+  userProgress.mod3 = saved.mod3 === 'true' || saved.mod3 === true;
+
+  btn.textContent = 'Entrar';
+  btn.disabled = false;
+  document.getElementById('login-screen').classList.add('hidden');
+  updateLockUI();
+}
+
+/* ─────────────────────────────────────────────
+   PROGRESSO / LOCK
+───────────────────────────────────────────── */
+async function markModuleDone(n) {
+  userProgress['mod' + n] = true;
+  updateLockUI();
+  await sheetsSet(currentUserCPF, 'mod' + n, 'true');
+}
+
+function updateLockUI() {
+  const mod1done = userProgress.mod1;
+  document.querySelectorAll('[data-lock="exec"]').forEach(c => c.classList.toggle('locked', !mod1done));
+}
+
+/* ─────────────────────────────────────────────
+   NAVEGAÇÃO
+───────────────────────────────────────────── */
+const SCREENS = ['home','mod1','mod2','mod3'];
+const LABELS  = { home:'Início', mod1:'Módulo 1 — Institucional', mod2:'Módulo 3 — Aplicativos', mod3:'Módulo 2 — Execução' };
+
+function goScreen(id, tabEl, label) {
+  SCREENS.forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (el) el.classList.remove('active');
+  });
+  const target = document.getElementById('screen-' + id);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  document.getElementById('topLabel').textContent = label || LABELS[id] || '';
+  const idx = SCREENS.indexOf(id);
+  const pct = SCREENS.length <= 1 ? 0 : (idx / (SCREENS.length - 1)) * 100;
+  document.getElementById('prog').style.width = pct + '%';
+  window.scrollTo(0, 0);
+}
+
+function goInner(screenId, innerId, subTabEl) {
   const tabIndex = {home:0, mod1:1, mod2:2, mod3:3}[screenId] ?? 0;
   const tabBtns = document.querySelectorAll('.tab-btn');
   goScreen(screenId, tabBtns[tabIndex], LABELS[screenId]);
