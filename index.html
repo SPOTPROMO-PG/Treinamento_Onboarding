@@ -934,6 +934,43 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 }
 .btn-avaliacao:active { transform: scale(0.97); opacity: 0.9; }
 
+
+
+/* ─────────────────────────────────────────────
+   BLOCO VALIDADO / VÍDEO RASTREÁVEL
+───────────────────────────────────────────── */
+.btn-next.validating {
+  opacity:0.72;
+  pointer-events:none;
+}
+.track-note {
+  background:#F7F7FA;
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:10px 12px;
+  font-size:12px;
+  color:var(--mid);
+  margin-top:-8px;
+  margin-bottom:16px;
+}
+.track-note strong { color:var(--dark); }
+.video-progress-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(0,0,0,0.62);
+  color:white;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  padding:5px 10px;
+  border-radius:100px;
+  position:absolute;
+  left:10px;
+  bottom:10px;
+  z-index:3;
+}
+
 </style>
 </head>
 <body>
@@ -1199,7 +1236,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <div class="value-card mb20"><div class="value-name">🛡️ Fazemos o Correto</div><div class="value-text">Transparência e honestidade. Lidamos com o erro de forma direta, focando em soluções.</div></div>
 
       <div class="nav-row">
-        <button class="btn-next" onclick="goInner('mod1','pg')">P&G →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod1','spot','mod1','pg', this)">Validar SPOT e ir para P&G →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1272,7 +1309,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod1','spot')">← SPOT</button>
-        <button class="btn-next" onclick="goInner('mod1','compliance')">Compliance →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod1','pg','mod1','compliance', this)">Validar P&G e ir para Compliance →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1331,7 +1368,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod1','pg')">← P&G</button>
-        <button class="btn-next" onclick="goInner('mod1','adm')">ADM →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod1','compliance','mod1','adm', this)">Validar Compliance e ir para ADM →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1404,7 +1441,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod1','compliance')">← Compliance</button>
-        <button class="btn-next" onclick="goInner('mod1','diadia')">Dia a Dia →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod1','adm','mod1','diadia', this)">Validar ADM e ir para Dia a Dia →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1496,13 +1533,13 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 <div class="av-box">
       <div class="av-title">✅ Avaliação — Módulo 1 — Institucional</div>
       <div class="av-desc">Assista todos os vídeos do Módulo 1 e responda a avaliação para liberar os próximos conteúdos.</div>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfHtmhpJlTMkJ5Jc4jAyTeo1bXhBXXAHAy_m2ECuKjh2TEUFA/viewform" target="_blank" class="btn-avaliacao" onclick="markModuleDone(1)">
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfHtmhpJlTMkJ5Jc4jAyTeo1bXhBXXAHAy_m2ECuKjh2TEUFA/viewform" target="_blank" class="btn-avaliacao" onclick="markBlockDone('mod1','diadia'); markModuleDone(1)">
         <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 1
       </a>
     </div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod1','adm')">← ADM</button>
-        <button class="btn-next" onclick="goInner('mod3','loja')">Execução →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod1','diadia','mod3','loja', this)">Validar Dia a Dia e ir para Execução →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1555,7 +1592,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 
       <div class="nav-row mb24">
         <button class="btn-prev" onclick="goInner('mod3','alerta')">← Execução</button>
-        <button class="btn-next" onclick="goInner('mod2','s3')">S3 SPOT →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod2','solides','mod2','s3', this)">Validar Sólides e ir para S3 SPOT →</button>
       </div>
     </div>
   </div>
@@ -1596,7 +1633,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
 
       <div class="nav-row mb24">
         <button class="btn-prev" onclick="goInner('mod2','solides')">← Sólides</button>
-        <button class="btn-next" onclick="goInner('mod2','portal')">Portal SPOT →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod2','s3','mod2','portal', this)">Validar S3 e ir para Portal SPOT →</button>
       </div>
     </div>
   </div>
@@ -1613,36 +1650,18 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         <div class="info-body">Página exclusiva do <strong>Portal SPOT</strong>. Finalize esta parte e depois conclua a avaliação do módulo.</div>
       </div>
 
-      <div class="app-card mt14 mb20" style="--app-color:#003087">
-<a href="https://youtu.be/RP-dizXZzFI" target="_blank" class="yt-btn" style="display:block;text-decoration:none;margin-bottom:20px;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow-md);">
-      <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
-        <img src="https://img.youtube.com/vi/RP-dizXZzFI/hqdefault.jpg" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;" loading="lazy" alt="Vídeo — Portal SPOT">
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
-          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
-          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:white;background:rgba(0,0,0,0.55);padding:5px 14px;border-radius:100px;letter-spacing:0.3px;">Vídeo — Portal SPOT</div>
-        </div>
-      </div>
-    </a>
-      <div class="app-name">🔵 Portal SPOT</div>
-      <div class="app-desc">Plataforma de treinamentos, cursos obrigatórios e informações do colaborador. Acesse em tools.spotpromo.com.br</div>
-      <ul class="feat-list">
-        <li>Cursos obrigatórios (EPI)</li>
-        <li>Conclua os cursos obrigatórios em até 72 horas para receber os benefícios</li>
-        <li>Acesso a holerites e consulta de pagamentos</li>
-        <li>Acesso a informações do colaborador</li>
-      </ul>
-    </div>
+      
 
       <div class="av-box">
       <div class="av-title">✅ Avaliação — Módulo 3 — Aplicativos</div>
       <div class="av-desc">Conclua a avaliação do Módulo 3 para finalizar o treinamento.</div>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdemdRojPPDKcoLxcaY1p6w7G88VoaJvHSKU54m-sgA25HuOg/viewform?usp=header" target="_blank" class="btn-avaliacao" onclick="markModuleDone(3)">
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdemdRojPPDKcoLxcaY1p6w7G88VoaJvHSKU54m-sgA25HuOg/viewform?usp=header" target="_blank" class="btn-avaliacao" onclick="markBlockDone('mod2','portal'); markModuleDone(3)">
         <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 3
       </a>
     </div>
       <div class="nav-row mb24">
         <button class="btn-prev" onclick="goInner('mod2','s3')">← S3 SPOT</button>
-        <button class="btn-next" onclick="markModuleDone(3); goScreen('home', document.querySelectorAll('.tab-btn')[0], 'Início')">🏁 Concluir Treinamento</button>
+        <button class="btn-next" onclick="completeBlockAndGoHome('mod2','portal', this)">🏁 Validar Portal e concluir treinamento</button>
       </div>
     </div>
   </div>
@@ -1715,7 +1734,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
         <div class="info-body">Toque em cada bloco para ver o módulo detalhado. A pontuação varia por contrato e canal — consulte sempre o MOP da sua loja.</div>
       </div>
       <div class="nav-row">
-        <button class="btn-next" onclick="goInner('mod3','mop')">MOP →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod3','loja','mod3','mop', this)">Validar Loja Perfeita e ir para MOP →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1742,7 +1761,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       </div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','loja')">← Loja Perfeita</button>
-        <button class="btn-next" onclick="goInner('mod3','sos')">SOS →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod3','mop','mod3','sos', this)">Validar MOP e ir para SOS →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1847,7 +1866,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <div class="sect-gap"></div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','mop')">← MOP</button>
-        <button class="btn-next" onclick="goInner('mod3','pe')">Ponto Extra →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod3','sos','mod3','pe', this)">Validar SOS e ir para Ponto Extra →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -1929,7 +1948,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <div class="sect-gap"></div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','sos')">← SOS</button>
-        <button class="btn-next" onclick="goInner('mod3','cko')">Checkout →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod3','pe','mod3','cko', this)">Validar PE e ir para Checkout →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -2010,7 +2029,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <div class="sect-gap"></div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','pe')">← Ponto Extra</button>
-        <button class="btn-next" onclick="goInner('mod3','kbd')">KBD →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod3','cko','mod3','kbd', this)">Validar CKO e ir para KBD →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -2035,7 +2054,7 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       </div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','cko')">← Checkout</button>
-        <button class="btn-next" onclick="goInner('mod3','alerta')">Alerta Virtual →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod3','kbd','mod3','alerta', this)">Validar KBD e ir para Alerta Virtual →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -2070,13 +2089,13 @@ p.body { font-size:15px; color:var(--mid); line-height:1.65; }
       <div class="av-box">
         <div class="av-title">✅ Avaliação — Módulo 2 — Execução</div>
         <div class="av-desc">Conclua a avaliação do Módulo 2 para liberar o Módulo de Aplicativos.</div>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform?usp=header" target="_blank" rel="noopener" class="btn-avaliacao" onclick="markModuleDone(2)">
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdlHijjJ0u5jU-Ewhr9YQpZc2o5fzjUR1GwWVJstey7mZWI2g/viewform?usp=header" target="_blank" rel="noopener" class="btn-avaliacao" onclick="markBlockDone('mod3','alerta'); markModuleDone(2)">
           <span style="font-size:20px">📝</span> Realizar Avaliação do Módulo 2
         </a>
       </div>
       <div class="nav-row">
         <button class="btn-prev" onclick="goInner('mod3','kbd')">← KBD</button>
-        <button class="btn-next" onclick="goInner('mod2','solides')">Aplicativos →</button>
+        <button class="btn-next" onclick="completeBlockAndGo('mod3','alerta','mod2','solides', this)">Validar Alerta e ir para Aplicativos →</button>
       </div>
       <div class="sect-gap"></div>
     </div>
@@ -2096,13 +2115,64 @@ const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyKfVS10VnKJow1ir3L7
 ───────────────────────────────────────────── */
 let currentUserCPF = '';
 let userProgress = { mod1: false, mod2: false, mod3: false };
+let blockProgress = {};
+let ytApiReady = false;
+let ytApiLoading = false;
+let ytPlayers = {};
+let ytIntervals = {};
+
+const BLOCK_SEQUENCE = [
+  { screen:'mod1', inner:'spot',       field:'bloco_spot',       module:'mod1', label:'SPOT' },
+  { screen:'mod1', inner:'pg',         field:'bloco_pg',         module:'mod1', label:'P&G' },
+  { screen:'mod1', inner:'compliance', field:'bloco_compliance', module:'mod1', label:'Compliance' },
+  { screen:'mod1', inner:'adm',        field:'bloco_adm',        module:'mod1', label:'ADM & Benefícios' },
+  { screen:'mod1', inner:'diadia',     field:'bloco_diadia',     module:'mod1', label:'Dia a Dia' },
+
+  { screen:'mod3', inner:'loja',       field:'bloco_loja_perfeita', module:'mod2', label:'Loja Perfeita' },
+  { screen:'mod3', inner:'mop',        field:'bloco_mop',           module:'mod2', label:'MOP' },
+  { screen:'mod3', inner:'sos',        field:'bloco_sos',           module:'mod2', label:'SOS' },
+  { screen:'mod3', inner:'pe',         field:'bloco_pe',            module:'mod2', label:'Ponto Extra' },
+  { screen:'mod3', inner:'cko',        field:'bloco_cko',           module:'mod2', label:'Checkout' },
+  { screen:'mod3', inner:'kbd',        field:'bloco_kbd',           module:'mod2', label:'KBD' },
+  { screen:'mod3', inner:'alerta',     field:'bloco_alerta_virtual',module:'mod2', label:'Alerta Virtual' },
+
+  { screen:'mod2', inner:'solides',    field:'bloco_solides',    module:'mod3', label:'Sólides' },
+  { screen:'mod2', inner:'s3',         field:'bloco_s3',         module:'mod3', label:'S3 SPOT' },
+  { screen:'mod2', inner:'portal',     field:'bloco_portal',     module:'mod3', label:'Portal SPOT' }
+];
+
+const MODULE_ORDER = {
+  mod1: BLOCK_SEQUENCE.filter(b => b.module === 'mod1'),
+  mod2: BLOCK_SEQUENCE.filter(b => b.module === 'mod2'),
+  mod3: BLOCK_SEQUENCE.filter(b => b.module === 'mod3')
+};
+
+function nowISO() {
+  return new Date().toISOString();
+}
+
+function blockKey(screenId, innerId) {
+  return `${screenId}:${innerId}`;
+}
+
+function getBlock(screenId, innerId) {
+  return BLOCK_SEQUENCE.find(b => b.screen === screenId && b.inner === innerId);
+}
+
+function getModuleBlocks(moduleField) {
+  return MODULE_ORDER[moduleField] || [];
+}
+
+function isTrue(v) {
+  return v === true || v === 'true' || v === 'TRUE' || v === 'Sim' || v === 'sim' || v === 1 || v === '1';
+}
 
 /* ─────────────────────────────────────────────
    SHEETS API
 ───────────────────────────────────────────── */
 async function sheetsGet(cpf) {
   try {
-    const url = `${SHEETS_URL}?action=get&cpf=${cpf}&t=${Date.now()}`;
+    const url = `${SHEETS_URL}?action=get&cpf=${encodeURIComponent(cpf)}&t=${Date.now()}`;
     const res = await fetch(url, { redirect: 'follow' });
     const data = await res.json();
     return data || {};
@@ -2113,17 +2183,41 @@ async function sheetsGet(cpf) {
 }
 
 async function sheetsSet(cpf, field, value) {
+  if (!cpf || !field) return;
   try {
-    const url = `${SHEETS_URL}?action=set&cpf=${cpf}&field=${field}&value=${value}&t=${Date.now()}`;
+    const url = `${SHEETS_URL}?action=set&cpf=${encodeURIComponent(cpf)}&field=${encodeURIComponent(field)}&value=${encodeURIComponent(value)}&t=${Date.now()}`;
     await fetch(url, { redirect: 'follow' });
   } catch(e) { console.warn('sheetsSet error:', e); }
 }
 
 async function sheetsLogin(cpf) {
   try {
-    const url = `${SHEETS_URL}?action=login&cpf=${cpf}&t=${Date.now()}`;
+    const url = `${SHEETS_URL}?action=login&cpf=${encodeURIComponent(cpf)}&t=${Date.now()}`;
     await fetch(url, { redirect: 'follow' });
   } catch(e) { console.warn('sheetsLogin error:', e); }
+}
+
+async function sheetsTrackEvent(eventType, payload = {}) {
+  if (!currentUserCPF) return;
+  try {
+    const params = new URLSearchParams({
+      action: 'event',
+      cpf: currentUserCPF,
+      event_type: eventType,
+      event_ts: nowISO(),
+      screen: payload.screen || '',
+      inner: payload.inner || '',
+      block: payload.block || '',
+      module: payload.module || '',
+      video_id: payload.videoId || '',
+      percent: payload.percent || '',
+      details: payload.details || '',
+      t: String(Date.now())
+    });
+    await fetch(`${SHEETS_URL}?${params.toString()}`, { redirect: 'follow' });
+  } catch(e) {
+    console.warn('sheetsTrackEvent error:', e);
+  }
 }
 
 /* ─────────────────────────────────────────────
@@ -2155,7 +2249,6 @@ async function validateCPF() {
   r = (sum * 10) % 11; if (r >= 10) r = 0;
   if (r !== parseInt(raw[10])) { error.textContent = 'CPF inválido. Verifique e tente novamente.'; input.style.borderColor='#E84855'; return; }
 
-  // Valid CPF — buscar progresso na planilha
   error.textContent = '';
   input.style.borderColor = '';
   btn.textContent = 'Carregando...';
@@ -2168,29 +2261,298 @@ async function validateCPF() {
     sheetsLogin(raw)
   ]);
 
-  userProgress.mod1 = saved.mod1 === 'true' || saved.mod1 === true;
-  userProgress.mod2 = saved.mod2 === 'true' || saved.mod2 === true;
-  userProgress.mod3 = saved.mod3 === 'true' || saved.mod3 === true;
+  userProgress.mod1 = isTrue(saved.mod1);
+  userProgress.mod2 = isTrue(saved.mod2);
+  userProgress.mod3 = isTrue(saved.mod3);
+
+  BLOCK_SEQUENCE.forEach(b => {
+    blockProgress[b.field] = isTrue(saved[b.field]);
+  });
+
+  // Compatibilidade com a modelagem antiga: se o módulo antigo já estiver como feito,
+  // libera os blocos daquele módulo na interface para não travar usuários antigos.
+  ['mod1','mod2','mod3'].forEach(moduleField => {
+    if (userProgress[moduleField]) {
+      getModuleBlocks(moduleField).forEach(b => blockProgress[b.field] = true);
+    }
+  });
 
   btn.textContent = 'Entrar';
   btn.disabled = false;
   document.getElementById('login-screen').classList.add('hidden');
   updateLockUI();
+  markBlockStarted('home', 'inicio');
 }
 
 /* ─────────────────────────────────────────────
-   PROGRESSO / LOCK
+   PROGRESSO GRANULAR POR BLOCO
 ───────────────────────────────────────────── */
 async function markModuleDone(n) {
-  userProgress['mod' + n] = true;
+  const moduleField = 'mod' + n;
+  userProgress[moduleField] = true;
   updateLockUI();
-  await sheetsSet(currentUserCPF, 'mod' + n, 'true');
+  await sheetsSet(currentUserCPF, moduleField, 'true');
+  await sheetsSet(currentUserCPF, moduleField + '_ts', nowISO());
+  await sheetsTrackEvent('module_done', { module: moduleField });
+}
+
+async function markBlockStarted(screenId, innerId) {
+  const block = getBlock(screenId, innerId);
+  if (!block || !currentUserCPF) return;
+  const sessionKey = `started:${currentUserCPF}:${block.field}`;
+  if (sessionStorage.getItem(sessionKey)) return;
+  sessionStorage.setItem(sessionKey, '1');
+  await sheetsSet(currentUserCPF, block.field + '_inicio_ts', nowISO());
+  await sheetsTrackEvent('block_start', {
+    screen: screenId,
+    inner: innerId,
+    block: block.field,
+    module: block.module,
+    details: block.label
+  });
+}
+
+async function markBlockDone(screenId, innerId) {
+  const block = getBlock(screenId, innerId);
+  if (!block || !currentUserCPF) return;
+
+  const alreadyDone = !!blockProgress[block.field];
+  blockProgress[block.field] = true;
+  updateLockUI();
+
+  if (!alreadyDone) {
+    await Promise.all([
+      sheetsSet(currentUserCPF, block.field, 'true'),
+      sheetsSet(currentUserCPF, block.field + '_fim_ts', nowISO()),
+      sheetsTrackEvent('block_done', {
+        screen: screenId,
+        inner: innerId,
+        block: block.field,
+        module: block.module,
+        details: block.label
+      })
+    ]);
+  }
+
+  await syncModuleCompletion(block.module);
+}
+
+async function syncModuleCompletion(moduleField) {
+  const blocks = getModuleBlocks(moduleField);
+  const doneCount = blocks.filter(b => blockProgress[b.field]).length;
+  const totalCount = blocks.length;
+  const percent = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+  const allDone = totalCount > 0 && doneCount === totalCount;
+
+  await Promise.all([
+    sheetsSet(currentUserCPF, moduleField + '_blocos_concluidos', String(doneCount)),
+    sheetsSet(currentUserCPF, moduleField + '_total_blocos', String(totalCount)),
+    sheetsSet(currentUserCPF, moduleField + '_percentual', String(percent))
+  ]);
+
+  if (allDone && !userProgress[moduleField]) {
+    userProgress[moduleField] = true;
+    updateLockUI();
+    await sheetsSet(currentUserCPF, moduleField, 'true');
+    await sheetsSet(currentUserCPF, moduleField + '_ts', nowISO());
+    await sheetsTrackEvent('module_auto_done', { module: moduleField });
+  }
+}
+
+async function completeBlockAndGo(fromScreen, fromInner, toScreen, toInner, btn) {
+  const originalText = btn ? btn.textContent : '';
+  if (btn) {
+    btn.classList.add('validating');
+    btn.textContent = 'Validando...';
+    btn.disabled = true;
+  }
+  try {
+    await markBlockDone(fromScreen, fromInner);
+  } finally {
+    if (btn) {
+      btn.classList.remove('validating');
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+    goInner(toScreen, toInner);
+  }
+}
+
+async function completeBlockAndGoHome(fromScreen, fromInner, btn) {
+  const originalText = btn ? btn.textContent : '';
+  if (btn) {
+    btn.classList.add('validating');
+    btn.textContent = 'Validando...';
+    btn.disabled = true;
+  }
+  try {
+    await markBlockDone(fromScreen, fromInner);
+  } finally {
+    if (btn) {
+      btn.classList.remove('validating');
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+    goScreen('home', document.querySelectorAll('.tab-btn')[0], 'Início');
+  }
+}
+
+function canOpenBlock(screenId, innerId) {
+  // Navegação livre: qualquer bloco pode ser aberto em qualquer ordem.
+  // A conclusão continua sendo rastreada separadamente por bloco e por vídeo.
+  return true;
+}
+
+function firstAvailableBlock(screenId, requestedInner) {
+  const requested = getBlock(screenId, requestedInner);
+  const moduleField = requested ? requested.module : (screenId === 'mod1' ? 'mod1' : screenId === 'mod3' ? 'mod2' : 'mod3');
+  const blocks = getModuleBlocks(moduleField);
+  for (const b of blocks) {
+    const idx = blocks.findIndex(x => x.field === b.field);
+    if (idx === 0 || blockProgress[blocks[idx - 1].field]) return b;
+  }
+  return blocks[0];
 }
 
 function updateLockUI() {
-  const mod1done = userProgress.mod1;
-  document.querySelectorAll('[data-lock="exec"]').forEach(c => c.classList.toggle('locked', !mod1done));
-  document.querySelectorAll('[data-lock="apps"]').forEach(c => c.classList.toggle('locked', !userProgress.mod2));
+  // Navegação aberta: remove qualquer aparência de bloqueio dos cards.
+  document.querySelectorAll('.locked').forEach(c => c.classList.remove('locked'));
+}
+
+/* ─────────────────────────────────────────────
+   VÍDEO RASTREÁVEL — YouTube IFrame API
+   Observação: só é possível rastrear porcentagem assistida quando o vídeo roda dentro da página.
+───────────────────────────────────────────── */
+function getYouTubeId(url) {
+  const match = String(url || '').match(/(?:youtu\.be\/|v=|embed\/)([a-zA-Z0-9_-]{6,})/);
+  return match ? match[1] : '';
+}
+
+function loadYouTubeAPI() {
+  if (ytApiReady) return Promise.resolve();
+  if (ytApiLoading) {
+    return new Promise(resolve => {
+      const check = setInterval(() => {
+        if (ytApiReady) { clearInterval(check); resolve(); }
+      }, 100);
+    });
+  }
+  ytApiLoading = true;
+  return new Promise(resolve => {
+    window.onYouTubeIframeAPIReady = function() {
+      ytApiReady = true;
+      resolve();
+    };
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  });
+}
+
+function enhanceVideoTracking() {
+  document.querySelectorAll('a.yt-btn').forEach((link, idx) => {
+    if (link.dataset.trackingEnhanced === 'true') return;
+    link.dataset.trackingEnhanced = 'true';
+    const videoId = getYouTubeId(link.getAttribute('href'));
+    if (!videoId) return;
+    link.dataset.videoId = videoId;
+
+
+    link.addEventListener('click', async function(e) {
+      e.preventDefault();
+      const inner = link.closest('.inner-screen');
+      const ids = inner ? inner.id.replace('inner-', '').split('-') : [];
+      const screenId = ids[0] || '';
+      const innerId = ids.slice(1).join('-') || '';
+      const block = getBlock(screenId, innerId);
+      const playerId = `yt-player-${idx}-${videoId}`;
+
+      await sheetsSet(currentUserCPF, `video_${block ? block.field.replace('bloco_','') : videoId}_aberto_ts`, nowISO());
+      await sheetsTrackEvent('video_open', {
+        screen: screenId,
+        inner: innerId,
+        block: block ? block.field : '',
+        module: block ? block.module : '',
+        videoId
+      });
+
+      link.removeAttribute('href');
+      link.style.cursor = 'default';
+      link.innerHTML = `
+        <div style="position:relative;width:100%;padding-bottom:56.25%;background:#000;">
+          <div id="${playerId}" style="position:absolute;top:0;left:0;width:100%;height:100%;"></div>
+          <div class="video-progress-pill" id="pill-${playerId}">▶ Vídeo aberto</div>
+        </div>`;
+
+      await loadYouTubeAPI();
+      ytPlayers[playerId] = new YT.Player(playerId, {
+        videoId,
+        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+        events: {
+          onStateChange: event => handleVideoState(event, playerId, videoId, screenId, innerId, block)
+        }
+      });
+    });
+  });
+}
+
+async function handleVideoState(event, playerId, videoId, screenId, innerId, block) {
+  if (!block) return;
+  const player = ytPlayers[playerId];
+  const pill = document.getElementById('pill-' + playerId);
+
+  if (event.data === YT.PlayerState.PLAYING) {
+    await sheetsSet(currentUserCPF, `video_${block.field.replace('bloco_','')}_inicio_ts`, nowISO());
+    await sheetsTrackEvent('video_start', {
+      screen: screenId,
+      inner: innerId,
+      block: block.field,
+      module: block.module,
+      videoId
+    });
+
+    if (ytIntervals[playerId]) clearInterval(ytIntervals[playerId]);
+    ytIntervals[playerId] = setInterval(async () => {
+      if (!player || typeof player.getDuration !== 'function') return;
+      const duration = player.getDuration() || 0;
+      const current = player.getCurrentTime() || 0;
+      if (!duration) return;
+      const percent = Math.min(100, Math.round((current / duration) * 100));
+      if (pill) pill.textContent = `▶ Assistido: ${percent}%`;
+
+      if (percent >= 80 && !sessionStorage.getItem(`video80:${currentUserCPF}:${block.field}:${videoId}`)) {
+        sessionStorage.setItem(`video80:${currentUserCPF}:${block.field}:${videoId}`, '1');
+        await sheetsSet(currentUserCPF, `video_${block.field.replace('bloco_','')}_80`, 'true');
+        await sheetsSet(currentUserCPF, `video_${block.field.replace('bloco_','')}_80_ts`, nowISO());
+        await sheetsTrackEvent('video_80_percent', {
+          screen: screenId,
+          inner: innerId,
+          block: block.field,
+          module: block.module,
+          videoId,
+          percent: String(percent)
+        });
+        // Regra de conclusão: vídeo com 80% assistido conclui automaticamente o bloco.
+        await markBlockDone(screenId, innerId);
+        if (pill) pill.textContent = '✅ 80% assistido';
+      }
+    }, 2000);
+  }
+
+  if (event.data === YT.PlayerState.ENDED) {
+    if (ytIntervals[playerId]) clearInterval(ytIntervals[playerId]);
+    await sheetsSet(currentUserCPF, `video_${block.field.replace('bloco_','')}_concluido`, 'true');
+    await sheetsSet(currentUserCPF, `video_${block.field.replace('bloco_','')}_concluido_ts`, nowISO());
+    await sheetsTrackEvent('video_complete', {
+      screen: screenId,
+      inner: innerId,
+      block: block.field,
+      module: block.module,
+      videoId,
+      percent: '100'
+    });
+    if (pill) pill.textContent = '✅ Vídeo concluído';
+  }
 }
 
 /* ─────────────────────────────────────────────
@@ -2234,6 +2596,7 @@ function goInner(screenId, innerId, subTabEl) {
       t.classList.toggle('active', fn.includes("'" + innerId + "'"));
     });
   }
+  markBlockStarted(screenId, innerId);
   window.scrollTo(0, 0);
 }
 
@@ -2247,6 +2610,8 @@ function toggleAcc(header) {
   const chevron = header.querySelector('.acc-chevron');
   if (chevron) chevron.textContent = isOpen ? '+' : '−';
 }
+
+document.addEventListener('DOMContentLoaded', enhanceVideoTracking);
 </script>
 </body>
 </html>
